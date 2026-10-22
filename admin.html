@@ -203,6 +203,7 @@ iframe { border: 0; display: block; width: 100%; height: 100%; }
   <option value="#capabilities">Năng lực</option>
   <option value="#banner">Banner catalogue</option>
   <option value="#faq">Câu hỏi thường gặp</option>
+  <option value="#company">Thông tin doanh nghiệp</option>
   <option value="#footer">Chân trang</option>
 </datalist>
 <input type="file" id="file" accept="image/*" hidden>
@@ -241,7 +242,9 @@ const SCHEMA = [
     { k: 'image', t: 'image', label: 'Ảnh nền' },
     { k: 'title', t: 'textarea', label: 'Tiêu đề lớn (Enter = xuống dòng)' },
     { k: 'subtitle', t: 'textarea', label: 'Mô tả phụ (bỏ trống = ẩn)' },
-    ...link('buttonLabel', 'Chữ trên nút'),
+    { k: 'points', t: 'textarea', label: 'Các ý lợi ích (mỗi dòng 1 ý, bỏ trống = ẩn)' },
+    ...link('buttonLabel', 'Chữ trên nút chính'),
+    ...link('button2Label', 'Chữ trên nút thứ 2 (bỏ trống = ẩn)'),
   ]},
   { key: 'usp', title: 'Điểm mạnh & số liệu', hint: '3 thẻ ưu điểm + dải con số', fields: [
     SHOW,
@@ -331,6 +334,23 @@ const SCHEMA = [
     { k: 'title', t: 'text', label: 'Tiêu đề section' },
     { k: 'items', t: 'list', label: 'Câu hỏi', name: 'câu hỏi', item: [
       { k: 'q', t: 'text', label: 'Câu hỏi' }, { k: 'a', t: 'textarea', label: 'Trả lời' } ] },
+  ]},
+  { key: 'company', title: 'Thông tin doanh nghiệp', hint: 'MST, giờ làm việc, kho — chỉ hiện các ô đã nhập', fields: [
+    SHOW,
+    { k: 'title', t: 'text', label: 'Tiêu đề section' },
+    { k: 'text', t: 'textarea', label: 'Mô tả ngắn (bỏ trống = ẩn)' },
+    { k: 'name', t: 'text', label: 'Tên công ty' },
+    { k: 'taxId', t: 'text', label: 'Mã số thuế', half: true },
+    { k: 'hours', t: 'text', label: 'Giờ làm việc', half: true, ph: 'T2–T7, 8:00–17:30' },
+    { k: 'office', t: 'textarea', label: 'Văn phòng' },
+    { k: 'warehouse', t: 'textarea', label: 'Kho hàng' },
+    { k: 'phone', t: 'text', label: 'Hotline / Zalo', half: true },
+    { k: 'email', t: 'text', label: 'Email', half: true },
+    { k: 'badges', t: 'textarea', label: 'Cam kết (mỗi dòng 1 ý, VD: Xuất hóa đơn VAT)' },
+    { k: 'mapUrl', t: 'text', label: 'Link Google Maps của kho (bỏ trống = ẩn)', half: true },
+    { k: 'mapLabel', t: 'text', label: 'Chữ trên nút bản đồ', half: true },
+    { k: 'clientsTitle', t: 'text', label: 'Tiêu đề khối khách hàng' },
+    { k: 'clients', t: 'textarea', label: 'Khách hàng tiêu biểu (mỗi dòng 1 tên, bỏ trống = ẩn)' },
   ]},
   { key: 'footer', title: 'Chân trang', hint: 'Địa chỉ, liên hệ, cột link', fields: [
     { k: 'ctaTitle', t: 'text', label: 'Tiêu đề khối kêu gọi (bỏ trống = ẩn)' },

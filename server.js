@@ -5,6 +5,9 @@ const path = require('path');
 const db = require('./db');
 const auth = require('./auth');
 const { buildXlsx } = require('./xlsx');
+// sharp: thu nhỏ ảnh + đổi sang WebP. Thiếu thư viện thì vẫn chạy, phục vụ ảnh gốc.
+let sharp = null;
+try { sharp = require('sharp'); } catch { console.log('⚠️ Chưa cài sharp: ảnh được phục vụ bản gốc'); }
 
 const PORT = process.env.PORT || 3000;
 const MAX_IMAGE = 15 * 1024 * 1024;
@@ -225,17 +228,35 @@ async function uploadImage(req, user) {
   return { url: `/img/${rows[0].id}` };
 }
 
-async function serveImage(res, id) {
+// /img/N?w=800 -> bản WebP rộng tối đa 800px (chỉ các bề rộng cho phép, tránh bị spam tạo ảnh)
+const IMG_WIDTHS = new Set([240, 400, 600, 800, 1200, 1920]);
+const variants = new Map(); // "id:w" -> Buffer, giữ tối đa 200 bản trong RAM
+const IMG_HEADERS = {
+  'Cache-Control': 'public, max-age=31536000, immutable',
+  // SVG có thể chứa script: chặn chạy khi mở trực tiếp
+  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+};
+
+async function serveImage(res, id, w = 0) {
+  const want = sharp && IMG_WIDTHS.has(w) ? `${id}:${w}` : null;
+  if (want && variants.has(want)) {
+    const buf = variants.get(want);
+    res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': buf.length, ...IMG_HEADERS });
+    return res.end(buf);
+  }
   const { rows } = await db.pool.query('SELECT mime, data FROM images WHERE id = $1', [id]);
   if (!rows[0]) return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
-  res.writeHead(200, {
-    'Content-Type': rows[0].mime,
-    'Content-Length': rows[0].data.length,
-    'Cache-Control': 'public, max-age=31536000, immutable',
-    // SVG có thể chứa script: chặn chạy khi mở trực tiếp
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
-  });
-  res.end(rows[0].data);
+  let { mime, data } = rows[0];
+  if (want && /^image\/(png|jpeg|webp|avif)$/.test(mime)) {
+    try {
+      const buf = await sharp(data).rotate().resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+      variants.set(want, buf);
+      if (variants.size > 200) variants.delete(variants.keys().next().value);
+      mime = 'image/webp'; data = buf;
+    } catch (e) { console.error('⚠️ Không thu nhỏ được ảnh', id, e.message); }
+  }
+  res.writeHead(200, { 'Content-Type': mime, 'Content-Length': data.length, ...IMG_HEADERS });
+  res.end(data);
 }
 
 /* ---------- Routes ---------- */
@@ -255,7 +276,7 @@ async function route(req, res) {
     if (p === '/admin' || p === '/admin.html') return (await auth.getSessionUser(getCookie(req, 'sid'))) ? send(res, 200, PAGES.admin) : redirect(res, '/login');
     if (p === '/health') return send(res, 200, { ok: true });
     const img = p.match(/^\/img\/(\d{1,10})$/);
-    if (img) return serveImage(res, +img[1]);
+    if (img) return serveImage(res, +img[1], +url.searchParams.get('w') || 0);
     if (p === '/api/content') return send(res, 200, await getContent());
     if (p === '/api/me') return send(res, 200, await requireUser(req));
     if (p === '/api/default-content') {

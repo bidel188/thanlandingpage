@@ -294,6 +294,41 @@ body.preview .flash { outline: 3px solid var(--accent) !important; outline-offse
   .page-body, .related { padding-block: 56px; }
   .lead { font-size: 18px; }
 }
+/* ---- Hero: ảnh nền là <img> (thu nhỏ theo màn hình), ý lợi ích, 2 nút ---- */
+.hero { background-image: none; }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::before { z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,.72) 100%); }
+.hero .container { z-index: 2; }
+.hero-points { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; font-size: 17px; color: rgba(255,255,255,.92); }
+.hero-points li { display: flex; align-items: flex-start; gap: 10px; }
+.hero-points svg { width: 22px; height: 22px; flex: none; color: var(--accent); }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero .hero-ctas .btn { margin-top: 0; }
+.btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+.btn-ghost:hover { background: rgba(255,255,255,.12); border-color: #fff; }
+/* ---- Thông tin doanh nghiệp ---- */
+.co-intro { margin-top: 12px; max-width: 720px; font-size: 18px; color: var(--muted); }
+.co-wrap { display: flex; flex-wrap: wrap; gap: 24px; }
+.co-card { flex: 1 1 520px; min-width: 0; margin: 0; background: var(--soft); border-radius: 16px; padding: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
+.co-row.wide { grid-column: 1 / -1; }
+.co-row dt { margin-bottom: 4px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.co-row dd { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--text); }
+.co-row dd a { color: inherit; }
+.co-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-tags span { padding: 8px 12px; border-radius: 999px; background: #fff; font-size: 14px; font-weight: 600; color: var(--text); }
+.co-side { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.co-map { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 24px; border-radius: 16px; background: var(--soft); font-weight: 700; color: var(--text); text-decoration: none; }
+.co-map svg { width: 24px; height: 24px; flex: none; color: var(--accent); }
+.co-clients { padding: 24px; border-radius: 16px; background: var(--soft); }
+.co-clients h5 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.co-clients ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.co-clients li { padding: 10px 14px; border-radius: 8px; background: #fff; font-size: 14px; font-weight: 600; }
+@media (max-width: 809px) {
+  .hero { min-height: 70svh; padding-block: 40px; }
+  .hero-points { font-size: 15px; }
+  .hero-ctas .btn { flex: 1 1 auto; justify-content: center; }
+  .co-card { grid-template-columns: 1fr; padding: 22px; }
+}
 </style>
 </head>
 <body>
@@ -316,6 +351,7 @@ const ICONS = window.ICONS = {
   shield: '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g>',
   drop: '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.5 12 2.5z"/><path d="M9 15a3 3 0 0 0 3 3" stroke-linecap="round"/></g>',
   globe: '<g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 3 4 6 4 9.5s-1.2 6.5-4 9.5c-2.8-3-4-6-4-9.5s1.2-6.5 4-9.5z"/></g>',
+  pin: '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></g>',
   star: '<path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
 };
 const svg = (name, vb = 24) => `<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${ICONS[name] || ICONS.star}</svg>`;
@@ -323,6 +359,15 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const nl = (s) => esc(s).replace(/\n/g, '<br>');
 const ed = (path) => ` data-edit="${path}"`;
 const arrow = svg('arrow');
+// Link trống hoặc "#" = mở popup báo giá (tránh nút bấm không phản hồi)
+const go = (h) => { h = String(h ?? '').trim(); return !h || h === '#' ? '#bao-gia' : h; };
+// Lấy đúng địa chỉ email (bỏ chữ "Email:" nếu nhập kèm trong admin)
+const mailOf = (s) => (String(s ?? '').match(/[^\s:<>"']+@[^\s<>"']+\.[a-z]{2,}/i) || [''])[0];
+// Ảnh lưu trên server (/img/N): xin bản WebP thu nhỏ đúng bề rộng cần dùng
+const ownImg = (u) => /^\/img\/\d+$/.test(String(u ?? ''));
+const imgW = (u, w) => (ownImg(u) ? `${u}?w=${w}` : String(u ?? ''));
+const srcset = (u, ws, sizes) => (ownImg(u) ? ` srcset="${ws.map((w) => `${u}?w=${w} ${w}w`).join(', ')}" sizes="${sizes}"` : '');
+const lines = (s) => String(s ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
 
 const PREVIEW = new URLSearchParams(location.search).has('preview');
 const PAGE_SLUG = window.__PAGE__ || null; // server đặt khi mở /p/<slug>
@@ -355,7 +400,6 @@ function leadSource() {
 if (!PREVIEW) captureSource();
 const DEFAULT_APPLICATIONS = 'Xử lý nước, nước thải\nXử lý khí thải, mùi, VOC\nDầu khí, hóa dầu\nVàng, kim loại quý\nThực phẩm, đồ uống\nKhác';
 const DEFAULT_VOLUMES = 'Dưới 1 tấn\n1 – 5 tấn\n5 – 20 tấn\nTrên 20 tấn\nChưa xác định';
-const lines = (s) => String(s ?? '').split('\n').map((x) => x.trim()).filter(Boolean);
 
 function render(c) {
   content = c;
@@ -378,10 +422,10 @@ function render(c) {
   document.getElementById('app').innerHTML = `
   <header class="header" id="top">
     <div class="container">
-      <a href="#top" class="logo"${ed('header.logo')}><img src="${esc(h.logo)}" alt="Logo"></a>
+      <a href="#top" class="logo"${ed('header.logo')}><img src="${esc(imgW(h.logo, 240))}" alt="Logo" decoding="async"></a>
       <nav class="nav">${(h.nav || []).map((n, i) => `<a href="${esc(n.href)}"${ed(`header.nav.${i}.label`)}>${esc(n.label)}</a>`).join('')}</nav>
       <div class="header-right">
-        ${h.ctaLabel ? `<a class="btn btn-accent" href="${esc(h.ctaHref)}"${ed('header.ctaLabel')}>${esc(h.ctaLabel)} ${arrow}</a>` : ''}
+        ${h.ctaLabel ? `<a class="btn btn-accent" href="${esc(go(h.ctaHref))}"${ed('header.ctaLabel')}>${esc(h.ctaLabel)} ${arrow}</a>` : ''}
         <button class="burger" aria-label="Mở menu" onclick="this.closest('.header').classList.toggle('open')">${svg('menu')}</button>
       </div>
     </div>
@@ -391,11 +435,16 @@ function render(c) {
   <section class="not-found"><div><h2>Không tìm thấy trang</h2><p>Trang này không tồn tại hoặc đã bị xoá.</p><a class="btn btn-dark" href="/">Về trang chủ ${arrow}</a></div></section>`
   : page ? renderPage(c, page, state.page) : `
   ${hero.hidden ? '' : `
-  <section class="hero" id="hero" style="background-image:url('${esc(hero.image)}')"${ed('hero.image')}>
+  <section class="hero" id="hero"${ed('hero.image')}>
+    ${hero.image ? `<img class="hero-bg" src="${esc(imgW(hero.image, 1920))}"${srcset(hero.image, [800, 1200, 1920], '100vw')} alt="" fetchpriority="high" decoding="async">` : ''}
     <div class="container">
       <h1 class="reveal"${ed('hero.title')}>${nl(hero.title)}</h1>
       ${hero.subtitle ? `<p class="reveal"${ed('hero.subtitle')}>${nl(hero.subtitle)}</p>` : ''}
-      ${hero.buttonLabel ? `<a class="btn btn-white reveal" href="${esc(hero.buttonHref)}"${ed('hero.buttonLabel')}>${esc(hero.buttonLabel)} ${arrow}</a>` : ''}
+      ${lines(hero.points).length ? `<ul class="hero-points reveal"${ed('hero.points')}>${lines(hero.points).map((x) => `<li>${svg('check')}${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${hero.buttonLabel || hero.button2Label ? `<div class="hero-ctas reveal">
+        ${hero.buttonLabel ? `<a class="btn btn-accent" href="${esc(go(hero.buttonHref))}"${ed('hero.buttonLabel')}>${esc(hero.buttonLabel)} ${arrow}</a>` : ''}
+        ${hero.button2Label ? `<a class="btn btn-ghost" href="${esc(go(hero.button2Href))}"${ed('hero.button2Label')}>${esc(hero.button2Label)}</a>` : ''}
+      </div>` : ''}
     </div>
   </section>`}
 
@@ -404,7 +453,7 @@ function render(c) {
     <div class="container">
       <div class="sec-head reveal">
         <h2${ed('usp.title')}>${nl(u.title)}</h2>
-        ${u.buttonLabel ? `<a class="btn btn-outline" href="${esc(u.buttonHref)}"${ed('usp.buttonLabel')}>${esc(u.buttonLabel)} ${arrow}</a>` : ''}
+        ${u.buttonLabel ? `<a class="btn btn-outline" href="${esc(go(u.buttonHref))}"${ed('usp.buttonLabel')}>${esc(u.buttonLabel)} ${arrow}</a>` : ''}
       </div>
       <div class="usp-grid">${(u.items || []).map((it, i) => `
         <div class="usp-card reveal">
@@ -432,15 +481,15 @@ function render(c) {
       </div>
       ${tab ? `
       <div class="panel" key="${state.tab}">
-        <div class="panel-img"${ed(`${T}.image`)}><img src="${esc(tab.image)}" alt="${esc(tab.name)}"></div>
+        <div class="panel-img"${ed(`${T}.image`)}><img src="${esc(imgW(tab.image, 1200))}"${srcset(tab.image, [600, 1200], '(max-width: 809px) 100vw, 50vw')} alt="${esc(tab.name)}" loading="lazy" decoding="async"></div>
         <div>
           <h3${ed(`${T}.heading`)}>${nl(tab.heading)}</h3>
           <p${ed(`${T}.text`)}>${nl(tab.text)}</p>
           <ul class="features">${(tab.features || []).map((ft, i) => `<li${ed(`${T}.features.${i}.text`)}>${svg('check')}${esc(ft.text)}</li>`).join('')}</ul>
           ${tab.products ? `<div class="products"${ed(`${T}.products`)}><small>${esc(tab.name)}</small><strong>${esc(tab.products)}</strong></div>` : ''}
           <div class="ctas">
-            ${tab.button1 ? `<a class="btn btn-dark" href="${esc(tab.button1Href)}"${ed(`${T}.button1`)}>${esc(tab.button1)} ${arrow}</a>` : ''}
-            ${tab.button2 ? `<a class="btn btn-outline" href="${esc(tab.button2Href)}"${ed(`${T}.button2`)}>${esc(tab.button2)} ${arrow}</a>` : ''}
+            ${tab.button1 ? `<a class="btn btn-dark" href="${esc(go(tab.button1Href))}"${ed(`${T}.button1`)}>${esc(tab.button1)} ${arrow}</a>` : ''}
+            ${tab.button2 ? `<a class="btn btn-outline" href="${esc(go(tab.button2Href))}"${ed(`${T}.button2`)}>${esc(tab.button2)} ${arrow}</a>` : ''}
           </div>
         </div>
       </div>` : ''}
@@ -460,7 +509,7 @@ function render(c) {
             ${cd.linkLabel ? `<a class="link" href="${esc((!cd.href || cd.href === '#') && pages[i]?.slug ? `/p/${pages[i].slug}` : cd.href)}"${ed(`capabilities.cards.${i}.linkLabel`)}>${esc(cd.linkLabel)} ${arrow}</a>` : ''}
           </div>`).join('')}
         </div>
-        <div class="cap-img reveal"${ed('capabilities.image')}><img src="${esc(cap.image)}" alt=""></div>
+        <div class="cap-img reveal"${ed('capabilities.image')}><img src="${esc(imgW(cap.image, 1200))}"${srcset(cap.image, [600, 1200], '(max-width: 809px) 100vw, 40vw')} alt="" loading="lazy" decoding="async"></div>
       </div>
     </div>
   </section>`}
@@ -473,7 +522,7 @@ function render(c) {
           <h3${ed('banner.title')}>${nl(b.title)}</h3>
           <p${ed('banner.text')}>${nl(b.text)}</p>
         </div>
-        ${b.buttonLabel ? `<a class="btn btn-accent" href="${esc(b.buttonHref)}"${ed('banner.buttonLabel')}>${esc(b.buttonLabel)} ${arrow}</a>` : ''}
+        ${b.buttonLabel ? `<a class="btn btn-accent" href="${esc(go(b.buttonHref))}"${ed('banner.buttonLabel')}>${esc(b.buttonLabel)} ${arrow}</a>` : ''}
       </div>
     </div>
   </section>`}
@@ -490,6 +539,7 @@ function render(c) {
       </div>
     </div>
   </section>`}
+  ${renderCompany(c)}
   `}
 
   <footer class="footer" id="footer">
@@ -497,21 +547,21 @@ function render(c) {
       ${ft.ctaTitle ? `
       <div class="foot-cta">
         <div><h4${ed('footer.ctaTitle')}>${esc(ft.ctaTitle)}</h4><p${ed('footer.ctaText')}>${nl(ft.ctaText)}</p></div>
-        ${ft.ctaButton ? `<a class="btn btn-dark" href="${esc(ft.ctaHref)}"${ed('footer.ctaButton')}>${esc(ft.ctaButton)} ${arrow}</a>` : ''}
+        ${ft.ctaButton ? `<a class="btn btn-dark" href="${esc(go(ft.ctaHref))}"${ed('footer.ctaButton')}>${esc(ft.ctaButton)} ${arrow}</a>` : ''}
       </div>` : ''}
       <div class="foot-grid">
         <div>
-          <div class="foot-logo"${ed('footer.logo')}><img src="${esc(ft.logo)}" alt="Logo"></div>
+          <div class="foot-logo"${ed('footer.logo')}><img src="${esc(imgW(ft.logo, 400))}" alt="Logo" loading="lazy" decoding="async"></div>
           ${(ft.addresses || []).map((a, i) => `<div class="addr"${ed(`footer.addresses.${i}.lines`)}><strong>${esc(a.title)}</strong>${nl(a.lines)}</div>`).join('')}
           <div class="contact">
-            ${ft.email ? `<a href="mailto:${esc(ft.email)}"${ed('footer.email')}>${esc(ft.email)}</a>` : ''}
+            ${ft.email ? `<a href="mailto:${esc(mailOf(ft.email))}"${ed('footer.email')}>${esc(ft.email)}</a>` : ''}
             ${ft.phone ? `<a href="tel:${esc(ft.phone.replace(/[^+\d]/g, ''))}"${ed('footer.phone')}>${esc(ft.phone)}</a>` : ''}
           </div>
         </div>
         ${(ft.columns || []).map((col, ci) => `
         <div class="foot-col">
           <h5${ed(`footer.columns.${ci}.title`)}>${esc(col.title)}</h5>
-          <ul>${(col.links || []).map((l, li) => `<li><a href="${esc(l.href)}"${ed(`footer.columns.${ci}.links.${li}.label`)}>${esc(l.label)}</a></li>`).join('')}</ul>
+          <ul>${(col.links || []).map((l, li) => `<li><a href="${esc(go(l.href))}"${ed(`footer.columns.${ci}.links.${li}.label`)}>${esc(l.label)}</a></li>`).join('')}</ul>
         </div>`).join('')}
       </div>
       <div class="copyright"${ed('footer.copyright')}>${esc(ft.copyright)}</div>
@@ -527,6 +577,37 @@ function render(c) {
   renderQuote();
   renderSticky();
   renderFloat();
+}
+
+// Khối "Thông tin doanh nghiệp": chỉ hiện những ô đã nhập trong admin
+function renderCompany(c) {
+  const co = c.company || {};
+  if (co.hidden) return '';
+  const rows = [['name', 'Tên công ty'], ['taxId', 'Mã số thuế'], ['hours', 'Giờ làm việc'], ['office', 'Văn phòng'],
+    ['warehouse', 'Kho hàng'], ['phone', 'Hotline / Zalo'], ['email', 'Email']].filter(([k]) => String(co[k] ?? '').trim());
+  if (!rows.length) return '';
+  const val = (k) => k === 'phone' ? `<a href="tel:${esc(co.phone.replace(/[^+\d]/g, ''))}">${esc(co.phone)}</a>`
+    : k === 'email' ? `<a href="mailto:${esc(mailOf(co.email))}">${esc(co.email)}</a>` : nl(co[k]);
+  const tags = lines(co.badges), clients = lines(co.clients);
+  return `
+  <section id="company">
+    <div class="container">
+      <div class="sec-head reveal"><div>
+        <h2${ed('company.title')}>${nl(co.title || 'Thông tin doanh nghiệp')}</h2>
+        ${co.text ? `<p class="co-intro"${ed('company.text')}>${nl(co.text)}</p>` : ''}
+      </div></div>
+      <div class="co-wrap">
+        <dl class="co-card reveal">${rows.map(([k, label]) => `
+          <div class="co-row${k === 'name' ? ' wide' : ''}"><dt>${label}</dt><dd${ed('company.' + k)}>${val(k)}</dd></div>`).join('')}
+          ${tags.length ? `<div class="co-row wide co-tags"${ed('company.badges')}>${tags.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+        </dl>
+        ${co.mapUrl || clients.length ? `<div class="co-side reveal">
+          ${co.mapUrl ? `<a class="co-map" href="${esc(co.mapUrl)}" target="_blank" rel="noopener"${ed('company.mapUrl')}>${svg('pin')}${esc(co.mapLabel || 'Xem đường đến kho')}</a>` : ''}
+          ${clients.length ? `<div class="co-clients"${ed('company.clients')}><h5>${esc(co.clientsTitle || 'Khách hàng tiêu biểu')}</h5><ul>${clients.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        </div>` : ''}
+      </div>
+    </div>
+  </section>`;
 }
 
 // Thanh Gọi / Zalo / Báo giá cố định ở đáy màn hình điện thoại (header ẩn nút báo giá trên mobile)
@@ -835,7 +916,7 @@ function focusPath(path) {
   const pm = path.match(/^pages\.items\.(\d+)/);
   if (pm) showPreviewPage(+pm[1]);
   else if (path.startsWith('pages') && state.page == null) showPreviewPage(0);
-  else if (/^(hero|usp|industries|capabilities|banner|faq)(\.|$)/.test(path)) showPreviewPage(null);
+  else if (/^(hero|usp|industries|capabilities|banner|faq|company)(\.|$)/.test(path)) showPreviewPage(null);
   // Ô sửa thuộc popup báo giá -> mở popup; ô khác -> đóng popup
   if (path.startsWith('quote')) {
     const sent = path.startsWith('quote.success');

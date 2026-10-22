@@ -30,7 +30,10 @@
     "title": "Giải pháp than hoạt tính\ntừ gáo dừa",
     "subtitle": "",
     "buttonLabel": "Khám phá sản phẩm",
-    "buttonHref": "#industries"
+    "buttonHref": "#industries",
+    "points": "",
+    "button2Label": "",
+    "button2Href": ""
   },
   "usp": {
     "hidden": false,
@@ -287,6 +290,23 @@
     "buttonLabel": "Gửi thông tin",
     "successTitle": "Đã gửi thông tin!",
     "successText": "Cảm ơn bạn. Chúng tôi sẽ liên hệ lại trong thời gian sớm nhất."
+  },
+  "company": {
+    "hidden": false,
+    "title": "Thông tin doanh nghiệp",
+    "text": "Pháp nhân rõ ràng, có kho tại Hà Nội — phòng mua hàng có thể tra cứu và đến xem hàng trực tiếp.",
+    "name": "Công ty Cổ phần Đầu tư và Thương mại Canopy",
+    "taxId": "",
+    "hours": "24/7",
+    "office": "05 Louis IX - LK 27 Khu đô thị mới Hoàng Văn Thụ, phường Hoàng Mai, Hà Nội",
+    "warehouse": "168 Sài Đồng, Phúc Lợi, Hà Nội",
+    "phone": "0386 192 866",
+    "email": "",
+    "badges": "Báo giá dưới 15 phút\nXuất hóa đơn VAT\nGửi mẫu thử trước khi đặt hàng\nGiao hàng 34 tỉnh thành",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=168+S%C3%A0i+%C4%90%E1%BB%93ng%2C+Ph%C3%BAc+L%E1%BB%A3i%2C+H%C3%A0+N%E1%BB%99i",
+    "mapLabel": "Xem đường đến kho 168 Sài Đồng",
+    "clientsTitle": "Khách hàng tiêu biểu",
+    "clients": ""
   },
   "footer": {
     "ctaTitle": "Chưa biết nên chọn loại than nào?",
