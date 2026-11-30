@@ -157,6 +157,7 @@ iframe { border: 0; display: block; width: 100%; height: 100%; }
   <button class="tbtn" id="undo" title="Hoàn tác (Ctrl+Z khi không gõ chữ)" disabled>↶ Hoàn tác</button>
   <a class="tbtn" href="/" target="_blank">Xem trang thật ↗</a>
   <button class="tbtn save" id="save" title="Ctrl+S">💾 Lưu</button>
+  <a class="tbtn" href="/admin/bai-viet" title="Viết và quản lý bài viết (/kien-thuc)">📝 Bài viết</a>
   <button class="tbtn" id="leadsBtn" title="Khách để lại thông tin">📥 Khách <span class="count" id="leadCount" hidden></span></button>
   <button class="tbtn" id="userBtn" title="Tài khoản">👤</button>
 </div>
@@ -197,6 +198,7 @@ iframe { border: 0; display: block; width: 100%; height: 100%; }
 </div>
 <datalist id="links">
   <option value="#bao-gia">Mở popup báo giá</option>
+  <option value="/kien-thuc">Trang Kiến thức (bài viết)</option>
   <option value="#hero">Banner đầu trang</option>
   <option value="#usp">Điểm mạnh & số liệu</option>
   <option value="#industries">Ngành ứng dụng</option>
@@ -280,6 +282,22 @@ const SCHEMA = [
       { k: 'title', t: 'text', label: 'Tiêu đề' },
       { k: 'text', t: 'textarea', label: 'Mô tả' },
       ...link('linkLabel', 'Chữ link', 'href') ] },
+  ]},
+  { key: 'blog', title: 'Bài viết: cài đặt chung', hint: 'Trang /kien-thuc, chuyên mục, khối kêu gọi', fields: [
+    { k: 'title', t: 'text', label: 'Tiêu đề trang Kiến thức', half: true },
+    { k: 'shortTitle', t: 'text', label: 'Tên ngắn (trên đường dẫn)', half: true, ph: 'Kiến thức' },
+    { k: 'intro', t: 'textarea', label: 'Giới thiệu ngắn dưới tiêu đề' },
+    { k: 'categories', t: 'list', label: 'Chuyên mục', name: 'chuyên mục', item: [
+      { k: 'name', t: 'text', label: 'Tên chuyên mục' },
+      { k: 'slug', t: 'text', label: 'Đường dẫn: /kien-thuc/chu-de/…', ph: 'vd: ung-dung-theo-nganh' },
+      { k: 'desc', t: 'textarea', label: 'Mô tả (hiện đầu trang chuyên mục, dùng cho Google)' } ] },
+    { k: 'defaultAuthor', t: 'text', label: 'Tác giả mặc định khi viết bài mới', half: true },
+    { k: 'formTitle', t: 'text', label: 'Tiêu đề form cuối bài quảng cáo', half: true },
+    { k: 'sideTitle', t: 'text', label: 'Hộp liên hệ cạnh bài: tiêu đề', half: true },
+    { k: 'sideText', t: 'text', label: 'Hộp liên hệ cạnh bài: mô tả', half: true },
+    { k: 'ctaTitle', t: 'text', label: 'Khối kêu gọi cuối bài: tiêu đề (trống = ẩn)' },
+    { k: 'ctaText', t: 'textarea', label: 'Khối kêu gọi cuối bài: mô tả' },
+    { k: 'ctaLabel', t: 'text', label: 'Chữ trên nút (mở popup báo giá)', half: true },
   ]},
   { key: 'pages', title: 'Trang chi tiết', hint: 'Các trang “Tìm hiểu thêm” (/p/…)', fields: [
     { k: 'parentLabel', t: 'text', label: 'Tên mục cha (trên đường dẫn)', half: true },

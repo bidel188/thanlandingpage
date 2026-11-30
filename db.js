@@ -52,6 +52,32 @@ async function migrate() {
     ALTER TABLE leads ADD COLUMN IF NOT EXISTS application TEXT NOT NULL DEFAULT '';
     ALTER TABLE leads ADD COLUMN IF NOT EXISTS volume TEXT NOT NULL DEFAULT '';
     ALTER TABLE leads ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT '';
+    -- Kích thước ảnh (để trang bài viết không bị giật khi ảnh tải)
+    ALTER TABLE images ADD COLUMN IF NOT EXISTS width INTEGER;
+    ALTER TABLE images ADD COLUMN IF NOT EXISTS height INTEGER;
+    -- Bài viết (/kien-thuc). blocks: nội dung dạng khối (đoạn văn, ảnh, bảng…)
+    CREATE TABLE IF NOT EXISTS posts (
+      id SERIAL PRIMARY KEY,
+      slug TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL DEFAULT '',
+      excerpt TEXT NOT NULL DEFAULT '',
+      cover TEXT NOT NULL DEFAULT '',
+      category TEXT NOT NULL DEFAULT '',
+      tags TEXT NOT NULL DEFAULT '',
+      author TEXT NOT NULL DEFAULT '',
+      reviewer TEXT NOT NULL DEFAULT '',
+      seo_title TEXT NOT NULL DEFAULT '',
+      seo_desc TEXT NOT NULL DEFAULT '',
+      blocks JSONB NOT NULL DEFAULT '[]',
+      ad_mode BOOLEAN NOT NULL DEFAULT false,
+      featured BOOLEAN NOT NULL DEFAULT false,
+      status TEXT NOT NULL DEFAULT 'draft',
+      published_at TIMESTAMPTZ,
+      updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS posts_public_idx ON posts (status, published_at DESC);
     CREATE TABLE IF NOT EXISTS content_versions (
       id SERIAL PRIMARY KEY,
       data JSONB NOT NULL,
@@ -66,6 +92,22 @@ async function migrate() {
     const seed = JSON.parse(fs.readFileSync(path.join(__dirname, 'content.json'), 'utf8'));
     await pool.query('INSERT INTO content_versions (data) VALUES ($1)', [seed]);
     console.log('  Đã nạp nội dung mặc định từ content.json');
+  }
+
+  // Lần đầu có bảng bài viết: thêm vài bài mẫu ở trạng thái Nháp để xem cách trình bày
+  const posts = await pool.query('SELECT 1 FROM posts LIMIT 1');
+  const sampleFile = path.join(__dirname, 'sample-posts.json');
+  if (!posts.rows.length && fs.existsSync(sampleFile)) {
+    const samples = JSON.parse(fs.readFileSync(sampleFile, 'utf8'));
+    for (const p of samples) {
+      await pool.query(
+        `INSERT INTO posts (slug, title, excerpt, cover, category, tags, author, reviewer, seo_title, seo_desc, blocks, ad_mode, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'draft') ON CONFLICT (slug) DO NOTHING`,
+        [p.slug, p.title, p.excerpt || '', p.cover || '', p.category || '', p.tags || '', p.author || '', p.reviewer || '',
+          p.seo_title || '', p.seo_desc || '', JSON.stringify(p.blocks || []), !!p.ad_mode]
+      );
+    }
+    console.log(`  Đã thêm ${samples.length} bài viết mẫu (Nháp)`);
   }
 }
 

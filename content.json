@@ -271,6 +271,25 @@
       }
     ]
   },
+  "blog": {
+    "title": "Kiến thức than hoạt tính",
+    "shortTitle": "Kiến thức",
+    "intro": "Hướng dẫn chọn, sử dụng và tối ưu chi phí than hoạt tính cho xử lý nước, khí thải và công nghiệp — do kỹ sư của chúng tôi biên soạn.",
+    "categories": [
+      { "name": "Kiến thức cơ bản", "slug": "kien-thuc-co-ban", "desc": "Than hoạt tính là gì, các loại than và những chỉ số kỹ thuật cần biết." },
+      { "name": "Ứng dụng theo ngành", "slug": "ung-dung-theo-nganh", "desc": "Cách dùng than hoạt tính trong xử lý nước, nước thải, khí thải, mùi, VOC và các ngành công nghiệp." },
+      { "name": "Hướng dẫn kỹ thuật", "slug": "huong-dan-ky-thuat", "desc": "Tính lượng than, nạp than, thời điểm thay than và vận hành hệ thống hấp phụ." },
+      { "name": "Chọn mua & báo giá", "slug": "chon-mua-bao-gia", "desc": "So sánh các loại than, giá tham khảo và tiêu chí chọn nhà cung cấp." },
+      { "name": "Dự án thực tế", "slug": "du-an-thuc-te", "desc": "Các dự án và kết quả sử dụng than hoạt tính thực tế." }
+    ],
+    "defaultAuthor": "",
+    "formTitle": "Nhận báo giá & tư vấn miễn phí",
+    "sideTitle": "Cần tư vấn chọn than?",
+    "sideText": "Kỹ sư của chúng tôi hỗ trợ chọn đúng loại than và báo giá trong ngày.",
+    "ctaTitle": "Chưa chắc nên dùng loại than nào?",
+    "ctaText": "Gửi thông tin hệ thống, kỹ sư của chúng tôi sẽ đề xuất loại than phù hợp và báo giá trong ngày.",
+    "ctaLabel": "Nhận báo giá"
+  },
   "quote": {
     "title": "Nhận báo giá & tư vấn",
     "text": "Liên hệ trực tiếp hoặc để lại thông tin, chúng tôi sẽ gọi lại tư vấn loại than phù hợp với hệ thống của bạn.",

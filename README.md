@@ -47,12 +47,28 @@ Windows: điền `.env` rồi bấm đúp `start.bat`.
 | `admin.html` | Trang admin (danh sách ô nhập ở `SCHEMA`) |
 | `login.html` | Trang đăng nhập |
 | `content.json` | Nội dung mặc định, chỉ nạp vào DB lần đầu |
+| `posts.html` | Trình soạn bài viết (`/admin/bai-viet`) |
+| `blog-render.js` | Vẽ bài viết, dùng chung cho server và xem trước |
+| `blog.css` | Giao diện trang bài viết |
 
-**Bảng trong DB:** `users`, `sessions`, `images` (ảnh lưu dạng nhị phân), `leads` (khách để lại thông tin qua popup báo giá), `content_versions` (mỗi lần Lưu là 1 phiên bản, giữ 30 bản gần nhất).
+**Bảng trong DB:** `users`, `sessions`, `images` (ảnh lưu dạng nhị phân, kèm kích thước), `posts` (bài viết), `leads` (khách để lại thông tin qua popup báo giá), `content_versions` (mỗi lần Lưu là 1 phiên bản, giữ 30 bản gần nhất).
 
 **Trang chi tiết:** mỗi mục trong admin → *Trang chi tiết* có đường dẫn `/p/<slug>`. Thẻ Năng lực thứ N có link trống hoặc `#` tự trỏ tới trang chi tiết thứ N.
 
 **Popup báo giá:** mọi nút/link có href `#bao-gia` mở popup (gọi, Zalo, form). Thông tin khách xem ở nút 📥 Khách trong admin; nút **⬇ Tải Excel** tải danh sách đang xem (chưa liên hệ hoặc tất cả) thành file `.xlsx` (`xlsx.js`, không cần thư viện ngoài).
+
+## Bài viết (/kien-thuc)
+
+Soạn bài ở **Admin → 📝 Bài viết** (`/admin/bai-viet`). Cài đặt chung (tiêu đề trang, chuyên mục, khối kêu gọi) ở Admin → *Bài viết: cài đặt chung*.
+
+- **Trang:** `/kien-thuc` (danh sách), `/kien-thuc/chu-de/<chuyên-mục>`, `/kien-thuc/<đường-dẫn-bài>`. Nội dung bài được server dựng sẵn thành HTML (Google đọc được), kèm `canonical`, Open Graph, dữ liệu có cấu trúc Article / FAQPage / BreadcrumbList. Có `/sitemap.xml` và `/robots.txt`.
+- **Soạn bài dạng khối:** đoạn văn, tiêu đề H2/H3, ảnh, album, danh sách, bảng, ghi chú, trích dẫn, nút kêu gọi, thẻ sản phẩm, hỏi đáp, form báo giá, đường kẻ. Xem trước trực tiếp bên phải.
+- **Chèn ảnh:** kéo thả vào đúng chỗ, dán ảnh (Ctrl+V), nút **+** giữa các khối, hoặc *Thư viện ảnh*. Ảnh lưu kèm kích thước, tự thu nhỏ WebP nhiều cỡ.
+- **Dán từ Word / Google Docs:** tự tách tiêu đề, đoạn, danh sách, bảng, ảnh. Ảnh có link (Google Docs) được server tải về (chỉ https, chặn địa chỉ nội bộ); ảnh từ Word trên máy không tự tải được → ô ảnh hiện ⚠ để kéo thả lại. Dán bảng từ Excel vào ô bảng để điền nhanh.
+- **Trạng thái:** Nháp / Đã đăng / Hẹn giờ (ngày đăng ở tương lai). Bài nháp xem trước bằng `?xem-truoc` khi đã đăng nhập (không cho Google).
+- **Chế độ quảng cáo** (mỗi bài): menu rút gọn, hiện SĐT ở header, tự thêm form báo giá cuối bài, ẩn khỏi trang Kiến thức + sitemap, `noindex`.
+- **Đo lường:** `view_article`, `scroll_50`, `scroll_90`, `article_cta_click` (`cta_position`), kèm `article_slug`, `article_category`, `article_ad_mode`. `generate_lead` có thêm `lead_form` (`popup`/`inline`) và `article_slug`.
+- `sample-posts.json`: 3 bài mẫu, chỉ nạp (trạng thái Nháp) khi bảng `posts` còn trống.
 
 ## Báo Telegram khi có khách mới
 

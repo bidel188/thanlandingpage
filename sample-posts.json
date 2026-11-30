@@ -1,0 +1,128 @@
+[
+  {
+    "slug": "than-hoat-tinh-la-gi",
+    "title": "Than hoạt tính là gì? Phân loại, chỉ số kỹ thuật và cách chọn đúng loại",
+    "excerpt": "Giải thích dễ hiểu than hoạt tính là gì, khác nhau giữa than gáo dừa, than gỗ, than đá; ý nghĩa chỉ số iod, CTC và cách chọn loại phù hợp cho hệ thống của bạn.",
+    "cover": "https://framerusercontent.com/images/bgCD0bbEodTVgS29gYRWOiv4Ec.png",
+    "category": "kien-thuc-co-ban",
+    "tags": "than hoạt tính, than gáo dừa, chỉ số iod",
+    "author": "",
+    "reviewer": "",
+    "seo_title": "Than hoạt tính là gì? Phân loại & cách chọn đúng loại (2026)",
+    "seo_desc": "Than hoạt tính là gì, có những loại nào, chỉ số iod/CTC nói lên điều gì và chọn than cho xử lý nước, khí thải thế nào? Hướng dẫn ngắn gọn từ kỹ sư.",
+    "blocks": [
+      { "type": "p", "html": "<strong>Than hoạt tính</strong> là vật liệu carbon đã được xử lý ở nhiệt độ cao để tạo ra hệ thống lỗ xốp cực nhỏ bên trong. Nhờ diện tích bề mặt rất lớn, than giữ lại (hấp phụ) các chất gây màu, mùi, chất hữu cơ, clo dư và nhiều loại khí độc trong nước và không khí." },
+      { "type": "note", "tone": "tip", "title": "Tóm tắt nhanh", "html": "Chọn than đúng phụ thuộc vào <strong>chất cần xử lý</strong>, <strong>môi trường</strong> (nước hay khí) và <strong>thiết bị</strong> đang dùng. Cùng là than hoạt tính nhưng chọn sai loại có thể làm chi phí thay than tăng gấp đôi." },
+      { "type": "h2", "text": "Than hoạt tính hoạt động như thế nào?" },
+      { "type": "p", "html": "Bề mặt bên trong than có vô số lỗ xốp với kích thước khác nhau. Khi nước hoặc khí đi qua lớp than, các phân tử tạp chất bị giữ lại trên bề mặt lỗ xốp. Lỗ càng nhiều và kích thước lỗ càng phù hợp với phân tử cần loại bỏ thì hiệu quả càng cao." },
+      { "type": "img", "src": "https://framerusercontent.com/images/CfpScewroJ7KbojM9AwQgwqZZk.png", "alt": "Nước được lọc trong bằng than hoạt tính", "caption": "Than hoạt tính được dùng rộng rãi trong lọc nước sinh hoạt và nước công nghiệp", "size": "full" },
+      { "type": "h2", "text": "Các loại than hoạt tính phổ biến" },
+      { "type": "h3", "text": "Theo nguyên liệu" },
+      { "type": "table", "header": true, "caption": "Đặc điểm tham khảo, giá trị thực tế tuỳ từng dòng sản phẩm", "rows": [
+        ["Loại", "Điểm mạnh", "Thường dùng cho"],
+        ["Than gáo dừa", "Nhiều vi mao quản, cứng, ít tro", "Lọc nước uống, khử clo, khí VOC, thu hồi vàng"],
+        ["Than gỗ", "Nhiều lỗ trung bình, nhẹ", "Khử màu đường, dầu ăn, dược phẩm"],
+        ["Than đá (bitum, anthracite)", "Giá hợp lý, đa dụng", "Xử lý nước thải, nước cấp quy mô lớn"]
+      ] },
+      { "type": "h3", "text": "Theo hình dạng" },
+      { "type": "list", "style": "check", "items": [
+        "<strong>Than hạt (GAC):</strong> nạp vào cột lọc, dùng liên tục, có thể tái sinh.",
+        "<strong>Than bột (PAC):</strong> châm trực tiếp vào bể, phù hợp xử lý theo mẻ hoặc sự cố.",
+        "<strong>Than viên nén:</strong> trở lực thấp, bền, phù hợp xử lý khí.",
+        "<strong>Than tổ ong:</strong> lưu lượng khí lớn, tổn thất áp suất rất thấp."
+      ] },
+      { "type": "h2", "text": "Các chỉ số kỹ thuật cần biết" },
+      { "type": "p", "html": "Khi nhận bảng thông số (TDS) hoặc phiếu kiểm nghiệm (COA), bạn nên chú ý những chỉ số sau:" },
+      { "type": "table", "header": true, "caption": "", "rows": [
+        ["Chỉ số", "Ý nghĩa", "Mức thường gặp (than gáo dừa)"],
+        ["Chỉ số iod (mg/g)", "Khả năng hấp phụ phân tử nhỏ", "800 – 1.100"],
+        ["CTC (%)", "Khả năng hấp phụ hơi, khí", "50 – 70"],
+        ["Độ cứng (%)", "Chống vỡ vụn khi sử dụng, rửa ngược", "≥ 95"],
+        ["Độ tro (%)", "Tạp chất vô cơ, càng thấp càng tốt", "≤ 5"],
+        ["Kích thước hạt (mesh)", "Ảnh hưởng tốc độ lọc và trở lực", "4x8, 8x16, 12x40…"]
+      ] },
+      { "type": "cta", "title": "Không chắc nên chọn chỉ số bao nhiêu?", "text": "Gửi thông tin nguồn nước hoặc khí thải, kỹ sư sẽ đề xuất loại than và thông số phù hợp.", "label": "Nhận tư vấn miễn phí", "href": "#bao-gia" },
+      { "type": "h2", "text": "Cách chọn than hoạt tính cho hệ thống của bạn" },
+      { "type": "list", "style": "ol", "items": [
+        "Xác định chất cần loại bỏ: clo, màu, mùi, COD, VOC, H₂S…",
+        "Xác định môi trường: nước (lỏng) hay khí, nhiệt độ, độ ẩm.",
+        "Kiểm tra thiết bị: cột lọc áp lực, bể lọc hở, tháp hấp phụ hay hệ châm bột.",
+        "Chọn nguyên liệu, dạng và kích thước hạt phù hợp với thiết bị.",
+        "Ước tính lượng than và chu kỳ thay để so sánh chi phí giữa các phương án."
+      ] },
+      { "type": "faq", "title": "Câu hỏi thường gặp", "items": [
+        { "q": "Than hoạt tính dùng được bao lâu thì phải thay?", "a": "Tuỳ tải lượng chất ô nhiễm và lượng than. Hệ lọc nước sinh hoạt thường thay sau 6–12 tháng; hệ xử lý khí thải có thể vài tuần đến vài tháng. Cách chắc chắn nhất là đo chất lượng đầu ra định kỳ." },
+        { "q": "Than gáo dừa có tốt hơn than đá không?", "a": "Than gáo dừa vượt trội khi cần hấp phụ phân tử nhỏ (clo, VOC) và độ cứng cao. Với nước thải nhiều chất hữu cơ phân tử lớn, than đá hoặc than gỗ có thể hiệu quả và kinh tế hơn." },
+        { "q": "Than hoạt tính có tái sinh được không?", "a": "Than hạt có thể tái sinh bằng nhiệt hoặc hơi nước tại cơ sở chuyên dụng. Than bột thường không tái sinh." }
+      ] }
+    ]
+  },
+  {
+    "slug": "than-hoat-tinh-xu-ly-khi-thai-voc",
+    "title": "Than hoạt tính xử lý khí thải VOC: chọn loại nào và tính lượng than ra sao?",
+    "excerpt": "Hướng dẫn chọn than hoạt tính cho xưởng sơn, in ấn, keo dán: loại than phù hợp, cách ước tính lượng than và chu kỳ thay, những lỗi hay gặp khi vận hành tháp hấp phụ.",
+    "cover": "https://framerusercontent.com/images/q2tsOK84jGkKeufRXtcQLtYi3Vs.png",
+    "category": "ung-dung-theo-nganh",
+    "tags": "khí thải VOC, xưởng sơn, tháp hấp phụ",
+    "author": "",
+    "reviewer": "",
+    "seo_title": "",
+    "seo_desc": "",
+    "blocks": [
+      { "type": "p", "html": "Khí thải từ buồng sơn, máy in, dây chuyền phủ keo thường chứa <strong>VOC</strong> (hợp chất hữu cơ dễ bay hơi) như toluen, xylen, axeton. Tháp hấp phụ than hoạt tính là giải pháp phổ biến nhờ chi phí đầu tư thấp và vận hành đơn giản." },
+      { "type": "h2", "text": "Nên chọn loại than nào cho VOC?" },
+      { "type": "product", "title": "Than hoạt tính viên nén cho xử lý khí", "badge": "Phù hợp VOC", "specs": "Dạng viên 3–4 mm, trở lực thấp\nCTC cao, hấp phụ tốt dung môi hữu cơ\nĐộ cứng cao, ít bụi khi nạp", "image": "https://framerusercontent.com/images/bgCD0bbEodTVgS29gYRWOiv4Ec.png", "label": "Nhận báo giá", "href": "#bao-gia" },
+      { "type": "p", "html": "Với lưu lượng khí lớn và yêu cầu tổn thất áp suất thấp, có thể cân nhắc <strong>than tổ ong</strong>. Với lưu lượng nhỏ, than hạt gáo dừa kích thước lớn (4x8 mesh) cũng là lựa chọn kinh tế." },
+      { "type": "h2", "text": "Ước tính lượng than cần dùng" },
+      { "type": "p", "html": "Cách ước tính nhanh: <strong>Lượng than = Lượng VOC cần giữ lại trong một chu kỳ ÷ Khả năng hấp phụ làm việc của than</strong>. Khả năng hấp phụ làm việc thường lấy khoảng 0,1–0,2 kg VOC cho mỗi kg than (tuỳ loại dung môi, nồng độ, độ ẩm)." },
+      { "type": "note", "tone": "info", "title": "Ví dụ minh hoạ", "html": "Xưởng sơn phát thải khoảng 2 kg VOC/giờ, chạy 8 giờ/ngày, muốn thay than mỗi 30 ngày: 2 × 8 × 30 = 480 kg VOC. Với khả năng hấp phụ 0,15 kg/kg ⇒ cần khoảng <strong>3.200 kg than</strong>. Đây chỉ là ước tính ban đầu, cần kỹ sư kiểm tra lại theo số liệu thực tế." },
+      { "type": "h2", "text": "Những lỗi thường gặp khi vận hành" },
+      { "type": "list", "style": "check", "items": [
+        "Khí vào quá ẩm (độ ẩm tương đối cao) làm giảm mạnh khả năng hấp phụ — nên có bộ tách ẩm hoặc gia nhiệt nhẹ.",
+        "Không lọc bụi sơn trước tháp than khiến lớp than bị bít, tăng trở lực.",
+        "Vận tốc khí qua lớp than quá cao, thời gian tiếp xúc ngắn.",
+        "Không theo dõi nồng độ đầu ra nên than đã bão hoà mà vẫn tiếp tục chạy."
+      ] },
+      { "type": "img", "src": "https://framerusercontent.com/images/q2tsOK84jGkKeufRXtcQLtYi3Vs.png", "alt": "Kho than hoạt tính tại nhà máy", "caption": "Than được kiểm soát chất lượng theo từng lô trước khi giao", "size": "medium" },
+      { "type": "cta", "title": "Cần tính lượng than cho xưởng của bạn?", "text": "Gửi lưu lượng khí, loại dung môi và kích thước tháp, kỹ sư sẽ tính lượng than và chu kỳ thay.", "label": "Nhận tư vấn", "href": "#bao-gia" },
+      { "type": "faq", "title": "Câu hỏi thường gặp", "items": [
+        { "q": "Bao lâu cần thay than trong tháp hấp phụ VOC?", "a": "Phụ thuộc tải lượng VOC và lượng than nạp. Nên đo nồng độ khí đầu ra định kỳ; khi nồng độ tăng gần giới hạn cho phép là lúc cần thay." },
+        { "q": "Than đã dùng có tái sinh được không?", "a": "Có thể tái sinh than hạt/viên tại cơ sở chuyên dụng. Cần đánh giá chi phí tái sinh so với mua than mới." }
+      ] }
+    ]
+  },
+  {
+    "slug": "bao-gia-than-hoat-tinh",
+    "title": "Giá than hoạt tính phụ thuộc vào đâu? Cách nhận báo giá chính xác trong ngày",
+    "excerpt": "Những yếu tố quyết định giá than hoạt tính và thông tin cần chuẩn bị để nhận báo giá đúng nhu cầu, tránh mua sai loại.",
+    "cover": "https://framerusercontent.com/images/CfpScewroJ7KbojM9AwQgwqZZk.png",
+    "category": "chon-mua-bao-gia",
+    "tags": "giá than hoạt tính, báo giá",
+    "author": "",
+    "reviewer": "",
+    "seo_title": "",
+    "seo_desc": "",
+    "ad_mode": true,
+    "blocks": [
+      { "type": "p", "html": "Giá than hoạt tính chênh lệch nhiều giữa các loại. Hiểu rõ các yếu tố dưới đây giúp bạn <strong>so sánh báo giá đúng</strong> và chọn được loại than có chi phí sử dụng thấp nhất — không chỉ giá mua thấp nhất." },
+      { "type": "h2", "text": "5 yếu tố quyết định giá than hoạt tính" },
+      { "type": "list", "style": "ol", "items": [
+        "<strong>Nguyên liệu:</strong> gáo dừa, gỗ hay than đá.",
+        "<strong>Chỉ số hấp phụ:</strong> iod, CTC càng cao thì giá càng cao nhưng thường dùng được lâu hơn.",
+        "<strong>Dạng và kích thước hạt:</strong> hạt, bột, viên, tổ ong; mesh càng đặc thù càng ít phổ biến.",
+        "<strong>Xử lý bổ sung:</strong> rửa axit, tẩm hoá chất cho mục đích đặc biệt.",
+        "<strong>Sản lượng và quy cách đóng gói:</strong> đơn hàng định kỳ, số lượng lớn có giá tốt hơn."
+      ] },
+      { "type": "cta", "title": "Nhận báo giá theo đúng nhu cầu", "text": "Chỉ cần ứng dụng và sản lượng dự kiến, chúng tôi gửi báo giá trong ngày.", "label": "Nhận báo giá ngay", "href": "#bao-gia" },
+      { "type": "h2", "text": "Cần chuẩn bị thông tin gì để báo giá chính xác?" },
+      { "type": "table", "header": true, "caption": "", "rows": [
+        ["Thông tin", "Ví dụ"],
+        ["Ứng dụng", "Lọc nước giếng khoan, xử lý khí sơn, nước thải dệt nhuộm…"],
+        ["Thiết bị", "Cột lọc composite 1.000 lít, tháp hấp phụ 2 tầng…"],
+        ["Sản lượng dự kiến", "500 kg/tháng, 5 tấn/lần thay…"],
+        ["Yêu cầu đặc biệt", "Chứng nhận an toàn thực phẩm, COA từng lô…"]
+      ] },
+      { "type": "form", "title": "Nhận báo giá & tư vấn miễn phí", "text": "Để lại thông tin, kỹ sư sẽ gọi lại tư vấn và gửi báo giá trong ngày làm việc." }
+    ]
+  }
+]

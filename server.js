@@ -5,6 +5,9 @@ const path = require('path');
 const db = require('./db');
 const auth = require('./auth');
 const { buildXlsx } = require('./xlsx');
+const dns = require('dns').promises;
+const crypto = require('crypto');
+const blog = require('./blog-render');
 // sharp: thu nhỏ ảnh + đổi sang WebP. Thiếu thư viện thì vẫn chạy, phục vụ ảnh gốc.
 let sharp = null;
 try { sharp = require('sharp'); } catch { console.log('⚠️ Chưa cài sharp: ảnh được phục vụ bản gốc'); }
@@ -13,7 +16,13 @@ const PORT = process.env.PORT || 3000;
 const MAX_IMAGE = 15 * 1024 * 1024;
 const MAX_JSON = 2 * 1024 * 1024;
 const page = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
-const PAGES = { index: page('index.html'), admin: page('admin.html'), login: page('login.html') };
+const PAGES = { index: page('index.html'), admin: page('admin.html'), login: page('login.html'), posts: page('posts.html') };
+// File tĩnh cho trang bài viết; kèm mã phiên bản để trình duyệt cache lâu mà vẫn nhận bản mới khi deploy
+const ASSETS = Object.fromEntries(['blog.css', 'blog-render.js'].map((f) => {
+  const body = fs.readFileSync(path.join(__dirname, f));
+  return [f, { body, type: f.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8', v: crypto.createHash('md5').update(body).digest('hex').slice(0, 8) }];
+}));
+const asset = (f) => `/assets/${f}?v=${ASSETS[f].v}`;
 
 /* ---------- Helpers ---------- */
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -182,24 +191,207 @@ const escHtml = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;'
 const LINE_SEPS = new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g');
 const jsonForScript = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(LINE_SEPS, (c) => '\\u' + c.charCodeAt(0).toString(16));
 
-// Nhúng sẵn nội dung vào HTML: trang hiện ngay, Google đọc được tiêu đề/mô tả
+// Khung HTML chung: nhúng sẵn nội dung để trang hiện ngay, Google đọc được tiêu đề/mô tả.
+// o: { title, desc, head (thẻ thêm vào <head>), main (HTML dựng sẵn cho bài viết), globals ({tên: giá trị}) }
+function renderShell(c, o) {
+  // Google Tag Manager: chỉ nhúng khi admin nhập mã hợp lệ; không chạy trong khung xem trước của admin
+  const gtm = String(c.seo?.gtmId || '').trim().toUpperCase();
+  const gtmTag = /^GTM-[A-Z0-9]{4,12}$/.test(gtm) ? `<script>if(!/[?&]preview/.test(location.search)){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtm}');}</script>
+` : '';
+  const globals = Object.entries({ __CONTENT__: c, ...(o.globals || {}) }).map(([k, v]) => `window.${k}=${jsonForScript(v)}`).join(';');
+  let html = PAGES.index
+    .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${gtmTag}`)
+    .replace('<title>Loading…</title>', `<title>${escHtml(o.title)}</title>`)
+    .replace('<meta name="description" content="">', `<meta name="description" content="${escHtml(o.desc)}">`)
+    .replace('</head>', `${o.head || ''}<script>${globals}</script>\n</head>`);
+  if (o.main) html = html.replace('<div id="app"></div>', `<div id="app"></div>\n<main id="ssr-blog">${o.main}</main>`);
+  return html;
+}
+
 async function renderIndex(slug) {
   const c = await getContent();
   const page = slug ? (c.pages?.items || []).find((x) => x.slug === slug) : null;
   if (slug && !page) return null;
   const site = String(c.seo?.siteName || '').trim();
-  const title = page ? (site ? `${page.title} | ${site}` : page.title) : c.seo?.title;
-  const desc = page ? page.subtitle : c.seo?.description;
-  // Google Tag Manager: chỉ nhúng khi admin nhập mã hợp lệ; không chạy trong khung xem trước của admin
-  const gtm = String(c.seo?.gtmId || '').trim().toUpperCase();
-  const gtmTag = /^GTM-[A-Z0-9]{4,12}$/.test(gtm) ? `<script>if(!/[?&]preview/.test(location.search)){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtm}');}</script>
-` : '';
-  return PAGES.index
-    .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${gtmTag}`)
-    .replace('<title>Loading…</title>', `<title>${escHtml(title)}</title>`)
-    .replace('<meta name="description" content="">', `<meta name="description" content="${escHtml(desc)}">`)
-    .replace('</head>', `<script>window.__CONTENT__=${jsonForScript(c)}${page ? ';window.__PAGE__=' + jsonForScript(slug) : ''}</script>
-</head>`);
+  return renderShell(c, {
+    title: page ? (site ? `${page.title} | ${site}` : page.title) : c.seo?.title,
+    desc: page ? page.subtitle : c.seo?.description,
+    globals: page ? { __PAGE__: slug } : {},
+  });
+}
+
+/* ---------- Bài viết (/kien-thuc) ---------- */
+const PER_PAGE = 12;
+const PUBLIC = `status = 'published' AND published_at <= now()`;
+const CARD_COLS = 'id, slug, title, excerpt, cover, category, featured, published_at, updated_at';
+const baseUrl = (req) => `${isHttps(req) ? 'https' : 'http'}://${req.headers['x-forwarded-host'] || req.headers.host}`;
+const absUrl = (req, u) => (!u ? '' : /^https?:/i.test(u) ? u : baseUrl(req) + u);
+const blogSettings = (c) => ({ ...(c.blog || {}), categories: (c.blog?.categories || []).filter((x) => x.slug && x.name) });
+const ldJson = (o) => `<script type="application/ld+json">${jsonForScript(o)}</script>\n`;
+
+function socialTags(req, { title, desc, image, url, type = 'website', noindex, extra = '' }) {
+  const img = absUrl(req, /^\/img\/\d+$/.test(image || '') ? `${image}?w=1200` : image);
+  return [
+    `<link rel="canonical" href="${escHtml(url)}">`,
+    noindex ? '<meta name="robots" content="noindex, follow">' : '',
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:title" content="${escHtml(title)}">`,
+    `<meta property="og:description" content="${escHtml(desc)}">`,
+    `<meta property="og:url" content="${escHtml(url)}">`,
+    img ? `<meta property="og:image" content="${escHtml(img)}">` : '',
+    `<meta name="twitter:card" content="${img ? 'summary_large_image' : 'summary'}">`,
+    `<link rel="stylesheet" href="${asset('blog.css')}">`,
+    extra,
+  ].filter(Boolean).join('\n') + '\n';
+}
+
+async function renderBlogHub(req, url, category) {
+  const c = await getContent();
+  const b = blogSettings(c);
+  const cat = category ? b.categories.find((x) => x.slug === category) : null;
+  if (category && !cat) return null;
+  const pageNo = Math.max(1, Math.min(500, parseInt(url.searchParams.get('trang'), 10) || 1));
+  const where = `${PUBLIC} AND NOT ad_mode${cat ? ' AND category = $1' : ''}`;
+  const args = cat ? [cat.slug] : [];
+  const total = +(await db.pool.query(`SELECT count(*) FROM posts WHERE ${where}`, args)).rows[0].count;
+  const { rows } = await db.pool.query(
+    `SELECT ${CARD_COLS} FROM posts WHERE ${where} ORDER BY featured DESC, published_at DESC LIMIT ${PER_PAGE} OFFSET ${(pageNo - 1) * PER_PAGE}`, args);
+  const site = String(c.seo?.siteName || '').trim();
+  const name = cat ? cat.name : b.title || 'Kiến thức';
+  const title = `${name}${pageNo > 1 ? ` - Trang ${pageNo}` : ''}${site ? ` | ${site}` : ''}`;
+  const desc = (cat ? cat.desc : b.intro) || c.seo?.description || '';
+  const path = `${blog.BASE}${cat ? `/chu-de/${cat.slug}` : ''}${pageNo > 1 ? `?trang=${pageNo}` : ''}`;
+  const crumbs = [{ name: 'Trang chủ', url: '/' }, { name: b.shortTitle || 'Kiến thức', url: blog.BASE }, ...(cat ? [{ name: cat.name, url: `${blog.BASE}/chu-de/${cat.slug}` }] : [])];
+  return renderShell(c, {
+    title, desc,
+    head: socialTags(req, { title, desc, image: rows[0]?.cover, url: baseUrl(req) + path, extra: ldJson(breadcrumbLd(req, crumbs)) }),
+    main: blog.renderHub({ blog: b, posts: rows, category: cat?.slug, page: pageNo, pages: Math.max(1, Math.ceil(total / PER_PAGE)) }),
+    globals: { __BLOG__: { type: 'hub', category: cat?.slug || '' } },
+  });
+}
+
+const breadcrumbLd = (req, items) => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: baseUrl(req) + x.url })),
+});
+
+async function renderBlogPost(req, slug, asAdmin) {
+  const c = await getContent();
+  const b = blogSettings(c);
+  // Người đã đăng nhập xem được bài nháp / hẹn giờ (không cho Google)
+  const { rows } = await db.pool.query(`SELECT * FROM posts WHERE slug = $1${asAdmin ? '' : ` AND ${PUBLIC}`}`, [slug]);
+  const post = rows[0];
+  if (!post) return null;
+  const isPublic = post.status === 'published' && new Date(post.published_at) <= new Date();
+  const related = post.ad_mode ? [] : (await db.pool.query(
+    `SELECT ${CARD_COLS} FROM posts WHERE ${PUBLIC} AND NOT ad_mode AND id <> $1 ORDER BY (category = $2) DESC, published_at DESC LIMIT 3`,
+    [post.id, post.category])).rows;
+  const site = String(c.seo?.siteName || '').trim();
+  const title = post.seo_title || (site ? `${post.title} | ${site}` : post.title);
+  const desc = post.seo_desc || post.excerpt || '';
+  const url = `${baseUrl(req)}${blog.BASE}/${post.slug}`;
+  const cat = b.categories.find((x) => x.slug === post.category);
+  const r = blog.renderBlocks(post.blocks);
+  const ld = [{
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: post.title.slice(0, 110), description: desc,
+    image: post.cover ? [absUrl(req, /^\/img\//.test(post.cover) ? `${post.cover}?w=1200` : post.cover)] : undefined,
+    datePublished: post.published_at || post.created_at, dateModified: post.updated_at,
+    author: post.author ? { '@type': 'Person', name: post.author } : { '@type': 'Organization', name: site || 'Carbontech' },
+    publisher: { '@type': 'Organization', name: site || 'Carbontech' },
+    mainEntityOfPage: url,
+  }, breadcrumbLd(req, [{ name: 'Trang chủ', url: '/' }, { name: b.shortTitle || 'Kiến thức', url: blog.BASE },
+    ...(cat ? [{ name: cat.name, url: `${blog.BASE}/chu-de/${cat.slug}` }] : []), { name: post.title, url: `${blog.BASE}/${post.slug}` }])];
+  if (r.faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: r.faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) });
+  return renderShell(c, {
+    title, desc,
+    head: socialTags(req, { title, desc, image: post.cover, url, type: 'article', noindex: post.ad_mode || !isPublic,
+      extra: ld.map(ldJson).join('') + (post.published_at ? `<meta property="article:published_time" content="${new Date(post.published_at).toISOString()}">` : '') }),
+    main: blog.renderArticle(post, { blog: b, related, url, phone: c.quote?.phone }),
+    globals: { __BLOG__: { type: 'post', slug: post.slug, category: post.category, adMode: post.ad_mode, title: post.title } },
+  });
+}
+
+async function renderSitemap(req) {
+  const c = await getContent();
+  const b = blogSettings(c);
+  const base = baseUrl(req);
+  const { rows } = await db.pool.query(`SELECT slug, category, updated_at FROM posts WHERE ${PUBLIC} AND NOT ad_mode ORDER BY published_at DESC LIMIT 5000`);
+  const used = new Set(rows.map((r) => r.category));
+  const urls = [
+    { loc: '/' },
+    ...(c.pages?.items || []).filter((p) => p.slug).map((p) => ({ loc: `/p/${p.slug}` })),
+    ...(rows.length ? [{ loc: blog.BASE }] : []),
+    ...b.categories.filter((x) => used.has(x.slug)).map((x) => ({ loc: `${blog.BASE}/chu-de/${x.slug}` })),
+    ...rows.map((r) => ({ loc: `${blog.BASE}/${r.slug}`, lastmod: new Date(r.updated_at).toISOString() })),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) =>
+    `  <url><loc>${escHtml(base + u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
+}
+
+/* ---------- Lưu bài viết: kiểm tra + làm sạch mọi trường ---------- */
+const S = (v, n) => String(v ?? '').trim().slice(0, n);
+const N = (v) => (Number.isFinite(+v) && +v > 0 ? Math.round(+v) : undefined);
+function cleanBlocks(blocks) {
+  if (!Array.isArray(blocks)) return [];
+  const html = (v, n = 20000) => blog.sanitizeInline(String(v ?? '').slice(0, n));
+  return blocks.slice(0, 400).map((b) => {
+    if (!b || typeof b !== 'object') return null;
+    switch (b.type) {
+      case 'h2': case 'h3': return { type: b.type, text: S(b.text, 300) };
+      case 'p': return { type: 'p', html: html(b.html) };
+      case 'img': return { type: 'img', src: blog.safeSrc(b.src), alt: S(b.alt, 200), caption: S(b.caption, 400),
+        size: ['full', 'medium', 'small'].includes(b.size) ? b.size : 'full', link: blog.safeHref(S(b.link, 500)), width: N(b.width), height: N(b.height), note: S(b.note, 200) };
+      case 'gallery': return { type: 'gallery', caption: S(b.caption, 400),
+        images: (Array.isArray(b.images) ? b.images : []).slice(0, 12).map((x) => ({ src: blog.safeSrc(x?.src), alt: S(x?.alt, 200), width: N(x?.width), height: N(x?.height) })).filter((x) => x.src) };
+      case 'list': return { type: 'list', style: ['ul', 'ol', 'check'].includes(b.style) ? b.style : 'ul', items: (Array.isArray(b.items) ? b.items : []).slice(0, 100).map((x) => html(x, 3000)) };
+      case 'table': return { type: 'table', header: b.header !== false, caption: S(b.caption, 300),
+        rows: (Array.isArray(b.rows) ? b.rows : []).slice(0, 80).map((r) => (Array.isArray(r) ? r : []).slice(0, 10).map((x) => html(x, 1000))) };
+      case 'note': return { type: 'note', tone: ['info', 'tip', 'warn'].includes(b.tone) ? b.tone : 'info', title: S(b.title, 200), html: html(b.html, 5000) };
+      case 'quote': return { type: 'quote', html: html(b.html, 3000), cite: S(b.cite, 200) };
+      case 'cta': return { type: 'cta', title: S(b.title, 200), text: S(b.text, 800), label: S(b.label, 80), href: blog.safeHref(S(b.href, 500)) };
+      case 'product': return { type: 'product', title: S(b.title, 200), badge: S(b.badge, 40), specs: S(b.specs, 3000), image: blog.safeSrc(b.image), label: S(b.label, 80), href: blog.safeHref(S(b.href, 500)) };
+      case 'faq': return { type: 'faq', title: S(b.title, 200),
+        items: (Array.isArray(b.items) ? b.items : []).slice(0, 40).map((x) => ({ q: S(x?.q, 400), a: S(x?.a, 4000) })) };
+      case 'form': return { type: 'form', title: S(b.title, 200), text: S(b.text, 600) };
+      case 'divider': return { type: 'divider' };
+      default: return null;
+    }
+  }).filter(Boolean);
+}
+
+async function savePost(body, user, id) {
+  const title = S(body.title, 200);
+  let slug = blog.slugify(S(body.slug, 120) || title) || `bai-viet-${Date.now()}`;
+  if (slug === 'chu-de') slug = 'chu-de-bai-viet';
+  const status = body.status === 'published' ? 'published' : 'draft';
+  let publishedAt = body.published_at ? new Date(body.published_at) : null;
+  if (publishedAt && isNaN(publishedAt)) publishedAt = null;
+  if (status === 'published' && !publishedAt) publishedAt = new Date();
+  // Đường dẫn trùng: bài mới thì tự thêm -2, -3…; bài cũ thì báo lỗi
+  const taken = async (s) => (await db.pool.query('SELECT 1 FROM posts WHERE slug = $1 AND id <> $2', [s, id || 0])).rows.length > 0;
+  if (await taken(slug)) {
+    if (id) throw new HttpError(400, `Đường dẫn "${slug}" đã có bài khác dùng, hãy đổi đường dẫn`);
+    let i = 2;
+    while (await taken(`${slug}-${i}`)) i++;
+    slug = `${slug}-${i}`;
+  }
+  const v = [slug, title, S(body.excerpt, 500), blog.safeSrc(body.cover), S(body.category, 80),
+    String(body.tags ?? '').split(',').map((t) => t.trim().slice(0, 40)).filter(Boolean).slice(0, 12).join(', '),
+    S(body.author, 100), S(body.reviewer, 150), S(body.seo_title, 120), S(body.seo_desc, 320),
+    JSON.stringify(cleanBlocks(body.blocks)), !!body.ad_mode, !!body.featured, status, publishedAt, user.id];
+  if (id) {
+    const { rows } = await db.pool.query(
+      `UPDATE posts SET slug=$1, title=$2, excerpt=$3, cover=$4, category=$5, tags=$6, author=$7, reviewer=$8, seo_title=$9, seo_desc=$10,
+        blocks=$11, ad_mode=$12, featured=$13, status=$14, published_at=$15, updated_by=$16, updated_at=now() WHERE id=$17 RETURNING *`, [...v, id]);
+    if (!rows[0]) throw new HttpError(404, 'Không tìm thấy bài viết');
+    return rows[0];
+  }
+  const { rows } = await db.pool.query(
+    `INSERT INTO posts (slug, title, excerpt, cover, category, tags, author, reviewer, seo_title, seo_desc, blocks, ad_mode, featured, status, published_at, updated_by)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`, v);
+  return rows[0];
 }
 
 /* ---------- Ảnh: nhận diện theo nội dung file, không tin đuôi file ---------- */
@@ -214,18 +406,70 @@ function detectImage(buf) {
   return null;
 }
 
-async function uploadImage(req, user) {
-  const buf = await readBody(req, MAX_IMAGE);
+async function saveImage(buf, name, user) {
   if (!buf.length) throw new HttpError(400, 'File rỗng');
   const mime = detectImage(buf);
   if (!mime) throw new HttpError(400, 'Chỉ nhận ảnh JPG, PNG, WebP, GIF, AVIF, SVG');
-  let name = 'image';
-  try { name = decodeURIComponent(req.headers['x-filename'] || 'image').slice(0, 120); } catch {}
+  // Lưu kích thước gốc (đã xoay theo EXIF) để trang bài viết giữ chỗ đúng tỉ lệ
+  let width = null, height = null;
+  if (sharp && mime !== 'image/svg+xml') {
+    try {
+      const m = await sharp(buf).metadata();
+      const rotated = m.orientation >= 5;
+      width = (rotated ? m.height : m.width) || null;
+      height = (rotated ? m.width : m.height) || null;
+    } catch {}
+  }
   const { rows } = await db.pool.query(
-    'INSERT INTO images (filename, mime, size, data, uploaded_by) VALUES ($1, $2, $3, $4, $5) RETURNING id',
-    [name, mime, buf.length, buf, user.id]
+    'INSERT INTO images (filename, mime, size, data, uploaded_by, width, height) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
+    [String(name || 'image').slice(0, 120), mime, buf.length, buf, user.id, width, height]
   );
-  return { url: `/img/${rows[0].id}` };
+  return { url: `/img/${rows[0].id}`, width, height };
+}
+
+async function uploadImage(req, user) {
+  const buf = await readBody(req, MAX_IMAGE);
+  let name = 'image';
+  try { name = decodeURIComponent(req.headers['x-filename'] || 'image'); } catch {}
+  return saveImage(buf, name, user);
+}
+
+/* ---------- Nhập ảnh từ link (khi dán bài từ Google Docs) ---------- */
+// Chặn truy cập vào mạng nội bộ của server (SSRF): chỉ https, chỉ IP công khai, theo dõi từng lần chuyển hướng
+function isPrivateIp(ip) {
+  if (ip.includes(':')) {
+    const v = ip.toLowerCase();
+    if (v.startsWith('::ffff:')) return isPrivateIp(v.slice(7));
+    return v === '::' || v === '::1' || /^f[cd]/.test(v) || /^fe[89ab]/.test(v);
+  }
+  const [a, b] = ip.split('.').map(Number);
+  return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || (a === 198 && (b === 18 || b === 19));
+}
+async function importImage(rawUrl, user) {
+  let u;
+  try { u = new URL(String(rawUrl || '')); } catch { throw new HttpError(400, 'Link ảnh không hợp lệ'); }
+  for (let hop = 0; hop < 4; hop++) {
+    if (u.protocol !== 'https:') throw new HttpError(400, 'Chỉ nhận link ảnh https');
+    const addrs = await dns.lookup(u.hostname, { all: true }).catch(() => []);
+    if (!addrs.length || addrs.some((a) => isPrivateIp(a.address))) throw new HttpError(400, 'Không truy cập được địa chỉ ảnh');
+    const r = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ImageImport/1.0)', Accept: 'image/*' } })
+      .catch(() => { throw new HttpError(400, 'Không tải được ảnh từ link'); });
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = new URL(r.headers.get('location'), u); continue; }
+    if (!r.ok) throw new HttpError(400, `Không tải được ảnh (mã ${r.status})`);
+    if (+r.headers.get('content-length') > MAX_IMAGE) throw new HttpError(413, 'Ảnh quá lớn (tối đa 15MB)');
+    const chunks = [];
+    let size = 0;
+    for await (const ch of r.body) {
+      size += ch.length;
+      if (size > MAX_IMAGE) throw new HttpError(413, 'Ảnh quá lớn (tối đa 15MB)');
+      chunks.push(ch);
+    }
+    let name = u.pathname.split('/').pop() || 'image';
+    try { name = decodeURIComponent(name); } catch {}
+    return saveImage(Buffer.concat(chunks), name.slice(0, 80), user);
+  }
+  throw new HttpError(400, 'Link ảnh chuyển hướng quá nhiều lần');
 }
 
 // /img/N?w=800 -> bản WebP rộng tối đa 800px (chỉ các bề rộng cho phép, tránh bị spam tạo ảnh)
@@ -262,7 +506,8 @@ async function serveImage(res, id, w = 0) {
 /* ---------- Routes ---------- */
 async function route(req, res) {
   const url = new URL(req.url, 'http://x');
-  const p = url.pathname, m = req.method;
+  // HEAD (công cụ kiểm tra website) xử lý như GET; Node tự bỏ phần thân khi trả lời HEAD
+  const p = url.pathname, m = req.method === 'HEAD' ? 'GET' : req.method;
 
   if (m === 'GET') {
     if (p === '/' || p === '/index.html') return send(res, 200, await renderIndex());
@@ -271,6 +516,35 @@ async function route(req, res) {
       const html = await renderIndex(sub[1]);
       // Không có trang: vẫn trả giao diện (hiện "Không tìm thấy trang") kèm mã 404
       return send(res, html ? 200 : 404, html || (await renderIndex()).replace('</head>', '<script>window.__PAGE__="404"</script></head>'));
+    }
+    // Bài viết
+    if (p === blog.BASE || p === `${blog.BASE}/`) return send(res, 200, await renderBlogHub(req, url));
+    const bc = p.match(/^\/kien-thuc\/chu-de\/([a-z0-9-]{1,80})\/?$/);
+    if (bc) {
+      const html = await renderBlogHub(req, url, bc[1]);
+      return html ? send(res, 200, html) : send(res, 404, await renderIndex().then((h) => h.replace('</head>', '<script>window.__PAGE__="404"</script></head>')));
+    }
+    const bp = p.match(/^\/kien-thuc\/([a-z0-9-]{1,120})\/?$/);
+    if (bp) {
+      const asAdmin = url.searchParams.has('xem-truoc') && !!(await auth.getSessionUser(getCookie(req, 'sid')));
+      const html = await renderBlogPost(req, bp[1], asAdmin);
+      return html ? send(res, 200, html) : send(res, 404, await renderIndex().then((h) => h.replace('</head>', '<script>window.__PAGE__="404"</script></head>')));
+    }
+    if (p === '/sitemap.xml') return send(res, 200, await renderSitemap(req), { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=600' });
+    if (p === '/robots.txt') return send(res, 200, `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /login\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    const as = p.match(/^\/assets\/([a-z-]+\.(?:css|js))$/);
+    if (as && ASSETS[as[1]]) return send(res, 200, ASSETS[as[1]].body, { 'Content-Type': ASSETS[as[1]].type, 'Cache-Control': 'public, max-age=31536000, immutable' });
+    if (p === '/admin/bai-viet') return (await auth.getSessionUser(getCookie(req, 'sid'))) ? send(res, 200, PAGES.posts.replace('__BLOG_RENDER__', asset('blog-render.js'))) : redirect(res, '/login');
+    // Khung xem trước bài viết trong trình soạn bài (nội dung gửi qua postMessage)
+    if (p === '/admin/xem-truoc-bai') {
+      if (!(await auth.getSessionUser(getCookie(req, 'sid')))) return redirect(res, '/login');
+      const c = await getContent();
+      return send(res, 200, renderShell(c, {
+        title: 'Xem trước bài viết', desc: '',
+        head: `<meta name="robots" content="noindex"><link rel="stylesheet" href="${asset('blog.css')}"><script src="${asset('blog-render.js')}"></script>\n`,
+        main: '<div class="blog-wrap"></div>',
+        globals: { __BLOG__: { type: 'post', preview: true } },
+      }));
     }
     if (p === '/login') return (await auth.getSessionUser(getCookie(req, 'sid'))) ? redirect(res, '/admin') : send(res, 200, PAGES.login);
     if (p === '/admin' || p === '/admin.html') return (await auth.getSessionUser(getCookie(req, 'sid'))) ? send(res, 200, PAGES.admin) : redirect(res, '/login');
@@ -296,6 +570,24 @@ async function route(req, res) {
       await requireUser(req);
       const { rows } = await db.pool.query('SELECT id, username, created_at FROM users ORDER BY id');
       return send(res, 200, rows);
+    }
+    if (p === '/api/posts') {
+      await requireUser(req);
+      const { rows } = await db.pool.query(
+        `SELECT id, slug, title, excerpt, cover, category, ad_mode, featured, status, published_at, updated_at,
+          (status = 'published' AND published_at > now()) AS scheduled FROM posts ORDER BY updated_at DESC LIMIT 1000`);
+      return send(res, 200, rows);
+    }
+    const gp = p.match(/^\/api\/posts\/(\d+)$/);
+    if (gp) {
+      await requireUser(req);
+      const { rows } = await db.pool.query('SELECT * FROM posts WHERE id = $1', [+gp[1]]);
+      return rows[0] ? send(res, 200, rows[0]) : send(res, 404, { error: 'Không tìm thấy bài viết' });
+    }
+    if (p === '/api/images') {
+      await requireUser(req);
+      const { rows } = await db.pool.query('SELECT id, filename, width, height, created_at FROM images ORDER BY id DESC LIMIT 400');
+      return send(res, 200, rows.map((r) => ({ ...r, url: `/img/${r.id}` })));
     }
     return send(res, 404, 'Not found', { 'Content-Type': 'text/plain' });
   }
@@ -340,6 +632,14 @@ async function route(req, res) {
     return send(res, 200, { ok: true });
   }
   if (m === 'POST' && p === '/api/upload') return send(res, 200, await uploadImage(req, user));
+  if (m === 'POST' && p === '/api/upload-url') return send(res, 200, await importImage((await readJson(req)).url, user));
+  if (m === 'POST' && p === '/api/posts') return send(res, 200, await savePost(await readJson(req), user));
+  const post = p.match(/^\/api\/posts\/(\d+)$/);
+  if (post && m === 'PUT') return send(res, 200, await savePost(await readJson(req), user, +post[1]));
+  if (post && m === 'DELETE') {
+    await db.pool.query('DELETE FROM posts WHERE id = $1', [+post[1]]);
+    return send(res, 200, { ok: true });
+  }
   if (m === 'POST' && p === '/api/users') {
     const { username, password } = await readJson(req);
     return send(res, 200, await auth.createUser(String(username || '').trim(), password));
