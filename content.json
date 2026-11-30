@@ -311,7 +311,7 @@
     "successText": "Cảm ơn bạn. Chúng tôi sẽ liên hệ lại trong thời gian sớm nhất."
   },
   "company": {
-    "hidden": false,
+    "hidden": true,
     "title": "Thông tin doanh nghiệp",
     "text": "Pháp nhân rõ ràng, có kho tại Hà Nội — phòng mua hàng có thể tra cứu và đến xem hàng trực tiếp.",
     "name": "Công ty Cổ phần Đầu tư và Thương mại Canopy",
