@@ -210,6 +210,42 @@ hr.div-prev { border: 0; border-top: 2px solid var(--line); margin: 14px 8px; }
 .lib-grid button { border: 2px solid transparent; padding: 0; border-radius: 8px; overflow: hidden; background: var(--bg); aspect-ratio: 1; }
 .lib-grid button:hover { border-color: var(--blue); }
 .lib-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Gợi ý viết bài (Claude) */
+.tbtn.ai { background: linear-gradient(135deg, #7c3aed, #2563eb); border-color: transparent; color: #fff; }
+.tbtn.ai:hover { filter: brightness(1.08); background: linear-gradient(135deg, #7c3aed, #2563eb); }
+.ai-dialog { max-width: 720px; }
+.ai-body { overflow-y: auto; padding: 18px 20px 4px; }
+.ai-q { margin-bottom: 18px; }
+.ai-q > label, .ai-q > .lbl { display: block; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+.ai-q small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px; }
+.ai-q input[type=text], .ai-q textarea, .ai-q select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font: inherit; background: #fff; }
+.ai-q textarea { min-height: 64px; resize: vertical; }
+.ai-q input:focus, .ai-q textarea:focus, .ai-q select:focus { outline: 2px solid #c4b5fd; border-color: #7c3aed; }
+.ai-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-opts label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 14px; background: #fff; user-select: none; }
+.ai-opts label:has(input:checked) { background: #ede9fe; border-color: #7c3aed; color: #5b21b6; }
+.ai-opts input { accent-color: #7c3aed; margin: 0; }
+.ai-opts.radio input { display: none; }
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.ai-link { border: 0; background: none; color: #6d28d9; font-weight: 700; padding: 6px 0 0; cursor: pointer; }
+.ai-link:disabled { color: var(--muted); cursor: default; }
+.ai-topics { display: grid; gap: 8px; margin-top: 10px; }
+.ai-topics button { text-align: left; border: 1px solid var(--line); background: #faf9ff; border-radius: 10px; padding: 10px 12px; cursor: pointer; font: inherit; }
+.ai-topics button:hover { border-color: #7c3aed; background: #f5f3ff; }
+.ai-topics b { display: block; color: var(--text); }
+.ai-topics span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.ai-topics em { font-style: normal; font-size: 12px; font-weight: 700; color: #6d28d9; }
+.ai-foot { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.ai-foot p { margin: 0 auto 0 0; font-size: 13px; color: var(--muted); }
+.ai-wait { text-align: center; padding: 40px 20px 46px; }
+.ai-wait h3 { margin: 16px 0 6px; color: var(--text); }
+.ai-wait p { color: var(--muted); margin: 4px 0; }
+.ai-spin { width: 46px; height: 46px; border-radius: 50%; border: 4px solid #ede9fe; border-top-color: #7c3aed; margin: 0 auto; animation: aispin 1s linear infinite; }
+@keyframes aispin { to { transform: rotate(360deg); } }
+.ai-setup ol { padding-left: 20px; line-height: 1.7; }
+.ai-setup code { background: var(--bg); padding: 2px 6px; border-radius: 4px; }
+.ai-err { background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-weight: 600; }
+@media (max-width: 640px) { .ai-grid { grid-template-columns: 1fr; } .ai-foot p { display: none; } }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); background: var(--text); color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 600; opacity: 0; transition: all .25s; pointer-events: none; z-index: 99; max-width: 90vw; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.err { background: #b91c1c; }
@@ -259,6 +295,7 @@ hr.div-prev { border: 0; border-top: 2px solid var(--line); margin: 14px 8px; }
         <option value="draft">Nháp</option>
         <option value="ad">Chế độ quảng cáo</option>
       </select>
+      <button class="tbtn ai" id="aiBtn" type="button">✨ Gợi ý viết bài</button>
       <a class="tbtn go" href="#/moi">+ Viết bài mới</a>
     </div>
     <div class="tip" id="catTip" hidden>💡 Chưa có chuyên mục. Vào <a href="/admin">Landing</a> → mục <b>Bài viết: cài đặt chung</b> để tạo chuyên mục (VD: Kiến thức cơ bản, Ứng dụng theo ngành…).</div>
@@ -325,6 +362,13 @@ hr.div-prev { border: 0; border-top: 2px solid var(--line); margin: 14px 8px; }
   <div class="dialog">
     <div class="dialog-h"><b>Thư viện ảnh</b><button class="tbtn sm" id="libUpload">⬆ Tải ảnh mới</button><button class="tbtn sm" data-close>✕</button></div>
     <div class="lib-grid" id="libGrid"></div>
+  </div>
+</div>
+<div class="modal" id="aiModal" hidden>
+  <div class="dialog ai-dialog">
+    <div class="dialog-h"><b>✨ Gợi ý viết bài với Claude</b><button class="tbtn sm" data-close>✕</button></div>
+    <div class="ai-body" id="aiBody"></div>
+    <div class="ai-foot" id="aiFoot"></div>
   </div>
 </div>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -1257,6 +1301,159 @@ document.querySelectorAll('[data-device]').forEach((b) => (b.onclick = () => {
   device = +b.dataset.device; fit();
 }));
 $('#togglePreview').onclick = () => { $('#editView').classList.toggle('wide'); setTimeout(fit, 50); };
+
+/* ================= GỢI Ý VIẾT BÀI (Claude) ================= */
+const AI_KEY = 'ai_answers';
+let aiState = null;        // null | {enabled}
+let aiJob = null;          // việc đang chạy: { id, kind, started }
+let aiTopics = [];
+let aiErr = '';
+const aiLoad = () => { try { return JSON.parse(localStorage.getItem(AI_KEY)) || {}; } catch { return {}; } };
+const aiSave = (a) => { try { localStorage.setItem(AI_KEY, JSON.stringify(a)); } catch {} };
+const aiAudience = () => [...new Set([...String(content?.quote?.applications || '').split('\n').map((x) => x.trim()).filter(Boolean), 'Phòng mua hàng', 'Kỹ sư vận hành'])].slice(0, 12);
+
+function aiRadio(name, val, opts) {
+  return `<div class="ai-opts radio">${opts.map(([v, t]) => `<label><input type="radio" name="${name}" value="${v}"${v === val ? ' checked' : ''}>${t}</label>`).join('')}</div>`;
+}
+function aiForm() {
+  const a = { goal: 'seo', length: 'medium', tone: 'friendly', extras: ['faq', 'cta', 'images'], audience: [], ...aiLoad() };
+  const aud = Array.isArray(a.audience) ? a.audience : [];
+  $('#aiBody').innerHTML = `
+    ${aiErr ? `<div class="ai-err">⚠ ${esc(aiErr)}</div>` : ''}
+    <div class="ai-q"><label for="aTopic">1. Bạn muốn viết về chủ đề gì?</label>
+      <textarea id="aTopic" placeholder="VD: Cách chọn than hoạt tính cho hệ thống xử lý khí thải sơn">${esc(a.topic || '')}</textarea>
+      <button class="ai-link" id="aSuggest" type="button">💡 Chưa có ý tưởng? Để Claude gợi ý chủ đề</button>
+      <div class="ai-topics" id="aTopics">${aiTopicsHtml()}</div></div>
+    <div class="ai-q"><span class="lbl">2. Bài này dùng để làm gì?</span>
+      ${aiRadio('goal', a.goal, [['seo', '🔎 Lên Google (SEO)'], ['ads', '📣 Chạy quảng cáo'], ['care', '🤝 Chăm sóc khách cũ']])}</div>
+    <div class="ai-q"><span class="lbl">3. Ai sẽ đọc bài? <small>Chọn một hoặc nhiều, hoặc tự gõ thêm</small></span>
+      <div class="ai-opts">${aiAudience().map((x) => `<label><input type="checkbox" name="aud" value="${esc(x)}"${aud.includes(x) ? ' checked' : ''}>${esc(x)}</label>`).join('')}</div>
+      <input type="text" id="aAudience" style="margin-top:8px" placeholder="Khác: VD chủ xưởng sơn tĩnh điện ở Bình Dương" value="${esc(a.audienceText || '')}"></div>
+    <div class="ai-grid">
+      <div class="ai-q"><label for="aKeyword">4. Từ khoá muốn lên Google</label>
+        <input type="text" id="aKeyword" placeholder="VD: than hoạt tính xử lý khí thải" value="${esc(a.keyword || '')}"></div>
+      <div class="ai-q"><label for="aCat">5. Chuyên mục</label>
+        <select id="aCat"><option value="">Để Claude chọn</option>${cats().map((c) => `<option value="${esc(c.slug)}"${c.slug === a.category ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="ai-q"><label for="aProduct">6. Muốn nhắc tới sản phẩm / dịch vụ nào?</label>
+      <input type="text" id="aProduct" placeholder="VD: Than gáo dừa dạng viên 4mm, chỉ số iod 1000" value="${esc(a.product || '')}"></div>
+    <div class="ai-grid">
+      <div class="ai-q"><span class="lbl">7. Độ dài</span>${aiRadio('length', a.length, [['short', 'Ngắn'], ['medium', 'Vừa'], ['long', 'Dài']])}</div>
+      <div class="ai-q"><span class="lbl">8. Giọng văn</span>${aiRadio('tone', a.tone, [['friendly', 'Dễ hiểu'], ['expert', 'Chuyên gia'], ['sales', 'Bán hàng']])}</div>
+    </div>
+    <div class="ai-q"><span class="lbl">9. Bài cần có</span>
+      <div class="ai-opts">${[['faq', 'Hỏi đáp (FAQ)'], ['table', 'Bảng so sánh'], ['form', 'Form báo giá giữa bài'], ['cta', 'Nút kêu gọi cuối bài'], ['images', 'Gợi ý chỗ đặt ảnh']]
+        .map(([v, t]) => `<label><input type="checkbox" name="extras" value="${v}"${(a.extras || []).includes(v) ? ' checked' : ''}>${t}</label>`).join('')}</div></div>
+    <div class="ai-q"><label for="aNotes">10. Thông tin thật bạn muốn đưa vào <small>Giá, dự án đã làm, cam kết giao hàng, số liệu… Claude chỉ dùng thông tin riêng của công ty có ở đây hoặc trên web, không tự bịa.</small></label>
+      <textarea id="aNotes" placeholder="VD: Giá tham khảo 32.000–38.000đ/kg. Đã cấp than cho 3 xưởng sơn ở KCN VSIP. Giao hàng trong 24h nội thành Hà Nội.">${esc(a.notes || '')}</textarea></div>`;
+  $('#aiFoot').innerHTML = `<p>Claude viết bản nháp; bạn đọc lại, thêm ảnh rồi mới đăng.</p><button class="tbtn" data-close>Huỷ</button><button class="tbtn ai" id="aWrite">✍ Viết bài nháp</button>`;
+  $('#aSuggest').onclick = aiSuggest;
+  $('#aWrite').onclick = aiWrite;
+  $('#aTopics').onclick = (e) => {
+    const btn = e.target.closest('[data-i]'); if (!btn) return;
+    const t = aiTopics[+btn.dataset.i];
+    $('#aTopic').value = t.title + (t.angle ? ` — ${t.angle}` : '');
+    $('#aKeyword').value = t.keyword || '';
+    if (t.category) $('#aCat').value = t.category;
+    const g = document.querySelector(`input[name=goal][value=${t.goal === 'ads' ? 'ads' : 'seo'}]`); if (g) g.checked = true;
+    aiTopics = []; $('#aTopics').innerHTML = '';
+    $('#aTopic').focus();
+  };
+}
+const aiTopicsHtml = () => aiTopics.map((t, i) => `<button type="button" data-i="${i}"><b>${esc(t.title)}</b><span>${esc(t.angle || '')}</span>
+  <em>Từ khoá: ${esc(t.keyword || '')} · ${t.goal === 'ads' ? 'Chạy quảng cáo' : 'SEO'}${t.category ? ' · ' + esc(cats().find((c) => c.slug === t.category)?.name || t.category) : ''}</em></button>`).join('');
+
+function aiAnswers() {
+  const v = (s) => $(s)?.value.trim() || '';
+  const r = (n) => document.querySelector(`input[name=${n}]:checked`)?.value;
+  const audience = [...document.querySelectorAll('input[name=aud]:checked')].map((x) => x.value);
+  const a = { topic: v('#aTopic'), goal: r('goal'), audience, audienceText: v('#aAudience'), keyword: v('#aKeyword'), category: v('#aCat'),
+    product: v('#aProduct'), length: r('length'), tone: r('tone'), extras: [...document.querySelectorAll('input[name=extras]:checked')].map((x) => x.value), notes: v('#aNotes') };
+  aiSave(a);
+  return { ...a, audience: [...audience, a.audienceText].filter(Boolean).join(', ') };
+}
+
+function aiWaitView(kind) {
+  const sec = aiJob ? Math.round((Date.now() - aiJob.started) / 1000) : 0;
+  $('#aiBody').innerHTML = `<div class="ai-wait"><div class="ai-spin"></div>
+    <h3>${kind === 'draft' ? 'Claude đang viết bài…' : 'Claude đang nghĩ chủ đề…'} <span id="aSec">${sec}</span> giây</h3>
+    <p>${kind === 'draft' ? 'Thường mất 1–3 phút. Bạn có thể đóng hộp này — xong bài nháp sẽ tự vào danh sách.' : 'Thường mất 20–40 giây.'}</p></div>`;
+  $('#aiFoot').innerHTML = `<p></p><button class="tbtn" data-close>Đóng</button>`;
+}
+
+async function aiRun(kind, body) {
+  const { job } = await api('POST', kind === 'draft' ? '/api/ai/draft' : '/api/ai/topics', body);
+  aiJob = { id: job, kind, started: Date.now() };
+  if (!$('#aiModal').hidden) aiWaitView(kind);
+  while (true) {
+    await new Promise((r) => setTimeout(r, 2500));
+    const sec = $('#aSec'); if (sec) sec.textContent = Math.round((Date.now() - aiJob.started) / 1000);
+    let j;
+    try { j = await api('GET', `/api/ai/jobs/${job}`); }
+    catch (e) { if (/Hết phiên/.test(e.message)) continue; aiJob = null; throw e; }
+    if (j.status === 'running') continue;
+    aiJob = null;
+    if (j.status === 'error') throw new Error(j.error);
+    return j.result;
+  }
+}
+
+async function aiSuggest() {
+  const a = aiAnswers();
+  aiErr = '';
+  try {
+    aiTopics = await aiRun('topics', { audience: a.audience, goal: a.goal, hint: a.topic });
+    if (!aiTopics.length) aiErr = 'Claude chưa đưa ra được chủ đề nào, thử lại nhé.';
+  } catch (e) { aiErr = e.message; }
+  if (!$('#aiModal').hidden) aiForm();
+}
+
+async function aiWrite() {
+  const a = aiAnswers();
+  if (!a.topic) { toast('Hãy nhập chủ đề (câu 1) hoặc bấm “Gợi ý chủ đề”', true); $('#aTopic').focus(); return; }
+  aiErr = '';
+  try {
+    const { id } = await aiRun('draft', a);
+    if (!$('#aiModal').hidden) {
+      toast('✅ Claude đã viết xong bài nháp — đọc lại và thêm ảnh rồi đăng');
+      $('#aiModal').hidden = true;
+      location.hash = `#/sua/${id}`;
+    } else {
+      toast('✅ Claude đã viết xong bài nháp — xem trong danh sách bài (trạng thái Nháp)');
+      if (!post) openList();
+    }
+  } catch (e) {
+    aiErr = e.message;
+    if (!$('#aiModal').hidden) aiForm(); else toast('Viết bài lỗi: ' + e.message, true);
+  }
+}
+
+function aiSetupView() {
+  $('#aiBody').innerHTML = `<div class="ai-setup">
+    <p><b>Chưa kết nối Claude.</b> Làm 1 lần (khoảng 3 phút):</p>
+    <ol>
+      <li>Vào <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a>, đăng nhập, nạp tiền ở <b>Billing</b> (mỗi bài nháp tốn khoảng vài nghìn đồng).</li>
+      <li>Vào <b>API Keys</b> → <b>Create Key</b> → sao chép khoá (bắt đầu bằng <code>sk-ant-</code>).</li>
+      <li>Vào Railway → dự án web → <b>Variables</b> → <b>New Variable</b>: tên <code>ANTHROPIC_API_KEY</code>, giá trị là khoá vừa chép → lưu. Railway tự khởi động lại.</li>
+      <li>Tải lại trang này rồi bấm lại <b>✨ Gợi ý viết bài</b>.</li>
+    </ol></div>`;
+  $('#aiFoot').innerHTML = `<p></p><button class="tbtn" data-close>Đóng</button>`;
+}
+
+$('#aiBtn').onclick = async () => {
+  $('#aiModal').hidden = false;
+  if (aiJob) return aiWaitView(aiJob.kind);
+  if (!aiState) {
+    $('#aiBody').innerHTML = '<div class="ai-wait"><div class="ai-spin"></div></div>'; $('#aiFoot').innerHTML = '';
+    try { aiState = await api('GET', '/api/ai/status'); } catch (e) { aiState = null; $('#aiModal').hidden = true; return toast(e.message, true); }
+  }
+  aiState.enabled ? aiForm() : aiSetupView();
+};
+$('#aiModal').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-close]')) return;
+  if ($('#aTopic')) aiAnswers();   // nhớ câu trả lời đang điền dở
+  $('#aiModal').hidden = true;
+});
 
 /* ================= KHỞI ĐỘNG ================= */
 (async () => {

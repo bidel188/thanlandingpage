@@ -8,6 +8,7 @@ const { buildXlsx } = require('./xlsx');
 const dns = require('dns').promises;
 const crypto = require('crypto');
 const blog = require('./blog-render');
+const ai = require('./ai');
 // sharp: thu nhỏ ảnh + đổi sang WebP. Thiếu thư viện thì vẫn chạy, phục vụ ảnh gốc.
 let sharp = null;
 try { sharp = require('sharp'); } catch { console.log('⚠️ Chưa cài sharp: ảnh được phục vụ bản gốc'); }
@@ -584,6 +585,18 @@ async function route(req, res) {
       const { rows } = await db.pool.query('SELECT * FROM posts WHERE id = $1', [+gp[1]]);
       return rows[0] ? send(res, 200, rows[0]) : send(res, 404, { error: 'Không tìm thấy bài viết' });
     }
+    if (p === '/api/ai/status') {
+      await requireUser(req);
+      return send(res, 200, { enabled: ai.enabled(), model: ai.MODEL });
+    }
+    const aiJob = p.match(/^\/api\/ai\/jobs\/([\w-]+)$/);
+    if (aiJob) {
+      const user = await requireUser(req);
+      const j = ai.getJob(aiJob[1], user.id);
+      if (!j) return send(res, 404, { error: 'Không tìm thấy việc này (có thể server vừa khởi động lại), hãy thử lại' });
+      return send(res, 200, { status: j.status, error: j.error, seconds: Math.round((Date.now() - j.created) / 1000),
+        result: j.status !== 'done' ? undefined : Array.isArray(j.result) ? j.result : { id: j.result.id } });
+    }
     if (p === '/api/images') {
       await requireUser(req);
       const { rows } = await db.pool.query('SELECT id, filename, width, height, created_at FROM images ORDER BY id DESC LIMIT 400');
@@ -633,6 +646,19 @@ async function route(req, res) {
   }
   if (m === 'POST' && p === '/api/upload') return send(res, 200, await uploadImage(req, user));
   if (m === 'POST' && p === '/api/upload-url') return send(res, 200, await importImage((await readJson(req)).url, user));
+  // Trợ lý viết bài (Claude)
+  if (m === 'POST' && (p === '/api/ai/topics' || p === '/api/ai/draft')) {
+    if (!ai.enabled()) throw new HttpError(400, 'Chưa kết nối Claude: thêm biến ANTHROPIC_API_KEY trên Railway');
+    const a = await readJson(req);
+    const c = await getContent();
+    let jobId;
+    try {
+      jobId = p === '/api/ai/topics'
+        ? ai.startJob(user.id, async () => ai.suggestTopics(a, c, (await db.pool.query('SELECT title FROM posts ORDER BY id DESC LIMIT 80')).rows.map((r) => r.title)))
+        : (() => { if (!String(a.topic || '').trim()) throw new HttpError(400, 'Hãy nhập chủ đề bài viết'); return ai.startJob(user.id, async () => savePost(await ai.writeDraft(a, c), user)); })();
+    } catch (e) { throw e instanceof HttpError ? e : new HttpError(e.status || 400, e.message); }
+    return send(res, 200, { job: jobId });
+  }
   if (m === 'POST' && p === '/api/posts') return send(res, 200, await savePost(await readJson(req), user));
   const post = p.match(/^\/api\/posts\/(\d+)$/);
   if (post && m === 'PUT') return send(res, 200, await savePost(await readJson(req), user, +post[1]));

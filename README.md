@@ -50,6 +50,7 @@ Windows: điền `.env` rồi bấm đúp `start.bat`.
 | `posts.html` | Trình soạn bài viết (`/admin/bai-viet`) |
 | `blog-render.js` | Vẽ bài viết, dùng chung cho server và xem trước |
 | `blog.css` | Giao diện trang bài viết |
+| `ai.js` | Trợ lý viết bài: gọi Claude để gợi ý chủ đề, viết bài nháp |
 
 **Bảng trong DB:** `users`, `sessions`, `images` (ảnh lưu dạng nhị phân, kèm kích thước), `posts` (bài viết), `leads` (khách để lại thông tin qua popup báo giá), `content_versions` (mỗi lần Lưu là 1 phiên bản, giữ 30 bản gần nhất).
 
@@ -68,6 +69,7 @@ Soạn bài ở **Admin → 📝 Bài viết** (`/admin/bai-viet`). Cài đặt 
 - **Trạng thái:** Nháp / Đã đăng / Hẹn giờ (ngày đăng ở tương lai). Bài nháp xem trước bằng `?xem-truoc` khi đã đăng nhập (không cho Google).
 - **Chế độ quảng cáo** (mỗi bài): menu rút gọn, hiện SĐT ở header, tự thêm form báo giá cuối bài, ẩn khỏi trang Kiến thức + sitemap, `noindex`.
 - **Đo lường:** `view_article`, `scroll_50`, `scroll_90`, `article_cta_click` (`cta_position`), kèm `article_slug`, `article_category`, `article_ad_mode`. `generate_lead` có thêm `lead_form` (`popup`/`inline`) và `article_slug`.
+- **✨ Gợi ý viết bài (Claude):** nút ở danh sách bài. Trả lời 10 câu hỏi (chủ đề, mục đích SEO/quảng cáo/chăm sóc khách, người đọc, từ khoá, chuyên mục, sản phẩm, độ dài, giọng văn, khối cần có, thông tin thật) → Claude viết bài nháp đầy đủ khối, SEO title/mô tả, gợi ý chỗ đặt ảnh, kèm ô *Cần kiểm tra trước khi đăng*. Có nút để Claude gợi ý 6 chủ đề không trùng bài đã có. Cần biến `ANTHROPIC_API_KEY` (lấy ở console.anthropic.com); không có thì nút hiện hướng dẫn cài. Mô hình `claude-opus-5-5`, chạy nền và trang tự hỏi kết quả mỗi 2,5 giây (tránh Cloudflare cắt kết nối sau 100 giây), mỗi tài khoản 1 việc một lúc. Bật `fallbacks: "default"`: nếu Claude từ chối vì bộ lọc an toàn thì tự chạy lại bằng mô hình dự phòng.
 - `sample-posts.json`: 3 bài mẫu, chỉ nạp (trạng thái Nháp) khi bảng `posts` còn trống.
 
 ## Báo Telegram khi có khách mới
