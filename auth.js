@@ -90,6 +90,21 @@ const deleteSession = (token) => token && pool.query('DELETE FROM sessions WHERE
 const deleteOtherSessions = (userId, keepToken) =>
   pool.query('DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2', [userId, sha256(keepToken)]);
 
+/* ---------- Mã kết nối cho Claude Code (mỗi tài khoản 1 mã, tạo mới thì mã cũ hết hiệu lực) ---------- */
+async function createApiToken(userId) {
+  const token = 'ct_' + crypto.randomBytes(24).toString('base64url');
+  await pool.query(`INSERT INTO api_tokens (user_id, token_hash) VALUES ($1, $2)
+    ON CONFLICT (user_id) DO UPDATE SET token_hash = EXCLUDED.token_hash, created_at = now(), last_used_at = NULL`, [userId, sha256(token)]);
+  return token;
+}
+async function getTokenUser(token) {
+  if (!/^ct_[\w-]{20,}$/.test(String(token || ''))) return null;
+  const { rows } = await pool.query(
+    'UPDATE api_tokens t SET last_used_at = now() FROM users u WHERE u.id = t.user_id AND t.token_hash = $1 RETURNING u.id, u.username', [sha256(token)]);
+  return rows[0] || null;
+}
+const tokenInfo = async (userId) => (await pool.query('SELECT created_at, last_used_at FROM api_tokens WHERE user_id = $1', [userId])).rows[0] || null;
+
 /* ---------- Chống dò mật khẩu: tối đa 10 lần sai / 15 phút / IP ---------- */
 const attempts = new Map();
 const WINDOW = 15 * 60 * 1000, MAX_FAILS = 10;
@@ -121,5 +136,5 @@ async function ensureFirstAdmin() {
 
 module.exports = {
   createUser, checkLogin, changePassword, createSession, getSessionUser, deleteSession, deleteOtherSessions,
-  loginBlocked, recordFail, clearFails, ensureFirstAdmin,
+  loginBlocked, recordFail, clearFails, ensureFirstAdmin, createApiToken, getTokenUser, tokenInfo,
 };

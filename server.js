@@ -66,6 +66,7 @@ function sessionCookie(req, token, maxAge) {
 
 // Chống CSRF: request ghi phải có header riêng + Origin trùng với tên miền đang chạy
 function checkCsrf(req) {
+  if (bearerOf(req)) return; // gọi bằng mã kết nối: không dùng cookie nên không bị CSRF
   if (req.headers['x-requested-with'] !== 'admin') throw new HttpError(403, 'Yêu cầu không hợp lệ');
   const origin = req.headers.origin;
   const host = req.headers['x-forwarded-host'] || req.headers.host;
@@ -76,7 +77,16 @@ function checkCsrf(req) {
   }
 }
 
-async function requireUser(req) {
+const bearerOf = (req) => String(req.headers.authorization || '').match(/^Bearer\s+(\S+)$/i)?.[1];
+// allowToken: cho phép Claude Code gọi bằng mã kết nối (chỉ những việc liên quan viết bài)
+async function requireUser(req, allowToken = false) {
+  const bearer = bearerOf(req);
+  if (bearer) {
+    if (!allowToken) throw new HttpError(403, 'Mã kết nối Claude Code không dùng được cho việc này');
+    const u = await auth.getTokenUser(bearer);
+    if (!u) throw new HttpError(401, 'Mã kết nối không đúng hoặc đã được tạo mã mới');
+    return u;
+  }
   const user = await auth.getSessionUser(getCookie(req, 'sid'));
   if (!user) throw new HttpError(401, 'Chưa đăng nhập hoặc phiên đã hết hạn');
   return user;
@@ -573,7 +583,7 @@ async function route(req, res) {
       return send(res, 200, rows);
     }
     if (p === '/api/posts') {
-      await requireUser(req);
+      await requireUser(req, true);
       const { rows } = await db.pool.query(
         `SELECT id, slug, title, excerpt, cover, category, ad_mode, featured, status, published_at, updated_at,
           (status = 'published' AND published_at > now()) AS scheduled FROM posts ORDER BY updated_at DESC LIMIT 1000`);
@@ -581,13 +591,27 @@ async function route(req, res) {
     }
     const gp = p.match(/^\/api\/posts\/(\d+)$/);
     if (gp) {
-      await requireUser(req);
+      await requireUser(req, true);
       const { rows } = await db.pool.query('SELECT * FROM posts WHERE id = $1', [+gp[1]]);
       return rows[0] ? send(res, 200, rows[0]) : send(res, 404, { error: 'Không tìm thấy bài viết' });
     }
     if (p === '/api/ai/status') {
-      await requireUser(req);
-      return send(res, 200, { enabled: ai.enabled(), model: ai.MODEL });
+      const user = await requireUser(req);
+      const pending = (await db.pool.query("SELECT count(*)::int AS n FROM ai_requests WHERE status = 'pending'")).rows[0].n;
+      return send(res, 200, { enabled: ai.enabled(), model: ai.MODEL, token: await auth.tokenInfo(user.id), pending });
+    }
+    // Phiếu yêu cầu viết bài (Claude Code đọc bằng mã kết nối)
+    if (p === '/api/ai/requests') {
+      await requireUser(req, true);
+      const all = url.searchParams.has('all');
+      const { rows } = await db.pool.query(
+        `SELECT r.id, r.answers, r.status, r.post_id, r.created_at, r.done_at, p.title AS post_title, p.slug AS post_slug
+         FROM ai_requests r LEFT JOIN posts p ON p.id = r.post_id
+         WHERE ${all ? "r.status <> 'cancelled' AND r.created_at > now() - interval '30 days'" : "r.status = 'pending'"} ORDER BY r.id LIMIT 50`);
+      if (!url.searchParams.has('prompt')) return send(res, 200, rows);
+      const c = await getContent();
+      return send(res, 200, { system: ai.SYSTEM, schema: ai.draftSchemaFor(c),
+        requests: rows.map((r) => ({ ...r, prompt: ai.draftPromptFor(r.answers, c) })) });
     }
     const aiJob = p.match(/^\/api\/ai\/jobs\/([\w-]+)$/);
     if (aiJob) {
@@ -598,7 +622,7 @@ async function route(req, res) {
         result: j.status !== 'done' ? undefined : Array.isArray(j.result) ? j.result : { id: j.result.id } });
     }
     if (p === '/api/images') {
-      await requireUser(req);
+      await requireUser(req, true);
       const { rows } = await db.pool.query('SELECT id, filename, width, height, created_at FROM images ORDER BY id DESC LIMIT 400');
       return send(res, 200, rows.map((r) => ({ ...r, url: `/img/${r.id}` })));
     }
@@ -624,7 +648,8 @@ async function route(req, res) {
 
   if (m === 'POST' && p === '/api/leads') { await createLead(req); return send(res, 200, { ok: true }); }
 
-  const user = await requireUser(req);
+  // Mã kết nối Claude Code chỉ được: lưu bài nháp từ phiếu, đổi trạng thái phiếu, sửa bài, tải ảnh từ link
+  const user = await requireUser(req, /^(POST \/api\/ai\/requests\/\d+\/draft|PATCH \/api\/ai\/requests\/\d+|PUT \/api\/posts\/\d+|POST \/api\/upload-url)$/.test(`${m} ${p}`));
 
   const lead = p.match(/^\/api\/leads\/(\d+)$/);
   if (lead && m === 'PATCH') {
@@ -646,6 +671,33 @@ async function route(req, res) {
   }
   if (m === 'POST' && p === '/api/upload') return send(res, 200, await uploadImage(req, user));
   if (m === 'POST' && p === '/api/upload-url') return send(res, 200, await importImage((await readJson(req)).url, user));
+  // Phiếu yêu cầu viết bài cho Claude Code
+  if (m === 'POST' && p === '/api/ai/requests') {
+    const a = await readJson(req);
+    if (!String(a?.topic || '').trim()) throw new HttpError(400, 'Hãy nhập chủ đề bài viết');
+    if (JSON.stringify(a).length > 20000) throw new HttpError(400, 'Câu trả lời quá dài');
+    const { rows } = await db.pool.query('INSERT INTO ai_requests (answers, created_by) VALUES ($1, $2) RETURNING id', [a, user.id]);
+    return send(res, 200, rows[0]);
+  }
+  const aiReq = p.match(/^\/api\/ai\/requests\/(\d+)(\/draft)?$/);
+  if (aiReq && m === 'POST' && aiReq[2]) {
+    const r = (await db.pool.query('SELECT * FROM ai_requests WHERE id = $1', [+aiReq[1]])).rows[0];
+    if (!r) throw new HttpError(404, 'Không tìm thấy phiếu yêu cầu');
+    const d = await readJson(req);
+    if (!d || !String(d.title || '').trim() || !Array.isArray(d.blocks) || !d.blocks.length) throw new HttpError(400, 'Bài cần có title và blocks');
+    const checks = (Array.isArray(d.checks) ? d.checks : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 12);
+    const saved = await savePost(ai.toPost(d, r.answers, checks, (await getContent()).blog?.defaultAuthor || ''), user, r.post_id || undefined);
+    await db.pool.query("UPDATE ai_requests SET status = 'done', post_id = $1, done_at = now() WHERE id = $2", [saved.id, r.id]);
+    return send(res, 200, { id: saved.id, slug: saved.slug, title: saved.title, edit: `/admin/bai-viet#/sua/${saved.id}`, preview: `/kien-thuc/${saved.slug}?xem-truoc` });
+  }
+  if (aiReq && m === 'PATCH' && !aiReq[2]) {
+    const { status } = await readJson(req);
+    if (!['pending', 'cancelled', 'done'].includes(status)) throw new HttpError(400, 'Trạng thái không hợp lệ');
+    await db.pool.query('UPDATE ai_requests SET status = $1 WHERE id = $2', [status, +aiReq[1]]);
+    return send(res, 200, { ok: true });
+  }
+  if (m === 'POST' && p === '/api/ai/token') return send(res, 200, { token: await auth.createApiToken(user.id) });
+
   // Trợ lý viết bài (Claude)
   if (m === 'POST' && (p === '/api/ai/topics' || p === '/api/ai/draft')) {
     if (!ai.enabled()) throw new HttpError(400, 'Chưa kết nối Claude: thêm biến ANTHROPIC_API_KEY trên Railway');

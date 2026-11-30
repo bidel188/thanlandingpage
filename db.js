@@ -78,6 +78,21 @@ async function migrate() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS posts_public_idx ON posts (status, published_at DESC);
+    CREATE TABLE IF NOT EXISTS ai_requests (
+      id SERIAL PRIMARY KEY,
+      answers JSONB NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      post_id INTEGER REFERENCES posts(id) ON DELETE SET NULL,
+      created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      done_at TIMESTAMPTZ
+    );
+    CREATE TABLE IF NOT EXISTS api_tokens (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT UNIQUE NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      last_used_at TIMESTAMPTZ
+    );
     CREATE TABLE IF NOT EXISTS content_versions (
       id SERIAL PRIMARY KEY,
       data JSONB NOT NULL,

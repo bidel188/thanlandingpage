@@ -169,7 +169,7 @@ function startJob(userId, run) {
 const getJob = (id, userId) => { const j = jobs.get(id); return j && j.userId === userId ? j : null; };
 
 /* ---------- Kết quả của Claude → khối bài viết của trình soạn ---------- */
-function toPost(d, a, checks) {
+function toPost(d, a, checks, author = '') {
   const blocks = [];
   if (checks.length) blocks.push({ type: 'note', tone: 'warn', title: '🔎 Cần kiểm tra trước khi đăng (xoá ô này sau khi kiểm xong)',
     html: checks.map((x) => `• ${x}`).join('<br>') });
@@ -180,19 +180,19 @@ function toPost(d, a, checks) {
     else blocks.push(b);
   }
   return {
-    title: d.title, excerpt: d.excerpt, category: d.category, tags: d.tags,
+    title: d.title, excerpt: d.excerpt, category: d.category, tags: d.tags, author,
     seo_title: d.seo_title, seo_desc: d.seo_desc, ad_mode: a.goal === 'ads', status: 'draft', blocks,
   };
 }
 
+const catsOf = (content) => (content.blog?.categories || []).filter((c) => c.slug && c.name);
+// Dùng chung cho cả 2 cách: gọi API trực tiếp, hoặc Claude Code đọc phiếu yêu cầu
+const draftPromptFor = (a, content) => draftPrompt(a, businessContext(content), catsOf(content));
+const draftSchemaFor = (content) => draftSchema(catsOf(content).map((c) => c.slug));
+
 async function writeDraft(a, content) {
-  const cats = (content.blog?.categories || []).filter((c) => c.slug && c.name);
-  const d = await callClaude({
-    prompt: draftPrompt(a, businessContext(content), cats),
-    schema: draftSchema(cats.map((c) => c.slug)),
-    effort: 'high', maxTokens: 32000,
-  });
-  return toPost(d, a, (d.checks || []).filter(Boolean).slice(0, 12));
+  const d = await callClaude({ prompt: draftPromptFor(a, content), schema: draftSchemaFor(content), effort: 'high', maxTokens: 32000 });
+  return toPost(d, a, (d.checks || []).filter(Boolean).slice(0, 12), content.blog?.defaultAuthor || '');
 }
 
 async function suggestTopics(a, content, existing) {
@@ -205,4 +205,4 @@ async function suggestTopics(a, content, existing) {
   return (d.topics || []).slice(0, 8);
 }
 
-module.exports = { enabled, startJob, getJob, writeDraft, suggestTopics, MODEL };
+module.exports = { enabled, startJob, getJob, writeDraft, suggestTopics, toPost, draftPromptFor, draftSchemaFor, SYSTEM, MODEL };

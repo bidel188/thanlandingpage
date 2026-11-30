@@ -50,9 +50,11 @@ Windows: điền `.env` rồi bấm đúp `start.bat`.
 | `posts.html` | Trình soạn bài viết (`/admin/bai-viet`) |
 | `blog-render.js` | Vẽ bài viết, dùng chung cho server và xem trước |
 | `blog.css` | Giao diện trang bài viết |
-| `ai.js` | Trợ lý viết bài: gọi Claude để gợi ý chủ đề, viết bài nháp |
+| `ai.js` | Trợ lý viết bài: cách dặn bài, khuôn bài, gọi Claude API (nếu có key) |
+| `tools/hang-cho.js` | Cho Claude Code đọc phiếu yêu cầu và lưu bài nháp lên web |
+| `CLAUDE.md` | Hướng dẫn cho Claude Code (quy trình "viết bài đang chờ") |
 
-**Bảng trong DB:** `users`, `sessions`, `images` (ảnh lưu dạng nhị phân, kèm kích thước), `posts` (bài viết), `leads` (khách để lại thông tin qua popup báo giá), `content_versions` (mỗi lần Lưu là 1 phiên bản, giữ 30 bản gần nhất).
+**Bảng trong DB:** `users`, `sessions`, `images` (ảnh lưu dạng nhị phân, kèm kích thước), `posts` (bài viết), `ai_requests` (phiếu yêu cầu viết bài), `api_tokens` (mã kết nối Claude Code, lưu dạng băm), `leads` (khách để lại thông tin qua popup báo giá), `content_versions` (mỗi lần Lưu là 1 phiên bản, giữ 30 bản gần nhất).
 
 **Trang chi tiết:** mỗi mục trong admin → *Trang chi tiết* có đường dẫn `/p/<slug>`. Thẻ Năng lực thứ N có link trống hoặc `#` tự trỏ tới trang chi tiết thứ N.
 
@@ -69,7 +71,10 @@ Soạn bài ở **Admin → 📝 Bài viết** (`/admin/bai-viet`). Cài đặt 
 - **Trạng thái:** Nháp / Đã đăng / Hẹn giờ (ngày đăng ở tương lai). Bài nháp xem trước bằng `?xem-truoc` khi đã đăng nhập (không cho Google).
 - **Chế độ quảng cáo** (mỗi bài): menu rút gọn, hiện SĐT ở header, tự thêm form báo giá cuối bài, ẩn khỏi trang Kiến thức + sitemap, `noindex`.
 - **Đo lường:** `view_article`, `scroll_50`, `scroll_90`, `article_cta_click` (`cta_position`), kèm `article_slug`, `article_category`, `article_ad_mode`. `generate_lead` có thêm `lead_form` (`popup`/`inline`) và `article_slug`.
-- **✨ Gợi ý viết bài (Claude):** nút ở danh sách bài. Trả lời 10 câu hỏi (chủ đề, mục đích SEO/quảng cáo/chăm sóc khách, người đọc, từ khoá, chuyên mục, sản phẩm, độ dài, giọng văn, khối cần có, thông tin thật) → Claude viết bài nháp đầy đủ khối, SEO title/mô tả, gợi ý chỗ đặt ảnh, kèm ô *Cần kiểm tra trước khi đăng*. Có nút để Claude gợi ý 6 chủ đề không trùng bài đã có. Cần biến `ANTHROPIC_API_KEY` (lấy ở console.anthropic.com); không có thì nút hiện hướng dẫn cài. Mô hình `claude-opus-5-5`, chạy nền và trang tự hỏi kết quả mỗi 2,5 giây (tránh Cloudflare cắt kết nối sau 100 giây), mỗi tài khoản 1 việc một lúc. Bật `fallbacks: "default"`: nếu Claude từ chối vì bộ lọc an toàn thì tự chạy lại bằng mô hình dự phòng.
+- **✨ Gợi ý viết bài (Claude):** nút ở danh sách bài. Trả lời 10 câu hỏi (chủ đề, mục đích SEO/quảng cáo/chăm sóc khách, người đọc, từ khoá, chuyên mục, sản phẩm, độ dài, giọng văn, khối cần có, thông tin thật) → Claude viết bài nháp đầy đủ khối, SEO title/mô tả, gợi ý chỗ đặt ảnh, kèm ô *Cần kiểm tra trước khi đăng*. Có nút để Claude gợi ý 6 chủ đề không trùng bài đã có. Có 2 cách để Claude viết:
+  - **Claude Code (gói Pro/Max, không tốn thêm):** bấm **📨 Gửi cho Claude Code** → lưu phiếu chờ. Mở Claude Code ở thư mục dự án, gõ `viết bài đang chờ` → Claude Code chạy `node tools/hang-cho.js list`, viết, rồi `save` thành bài nháp. Lần đầu tạo **🔑 Mã kết nối** trong hộp và ghi vào `.env`: `CARBONTECH_TOKEN=ct_...` (tuỳ chọn `CARBONTECH_URL`). Mã chỉ được đọc bài/phiếu/ảnh, lưu bài nháp từ phiếu, sửa bài, đổi trạng thái phiếu, tải ảnh từ link; không xoá bài, không đổi nội dung trang chủ, tài khoản hay xem khách hàng.
+  - **Claude API (tuỳ chọn):** đặt biến `ANTHROPIC_API_KEY` trên Railway → hiện thêm nút **✍ Viết ngay** và **💡 Gợi ý chủ đề** chạy thẳng trên web (trả tiền theo lượt dùng).
+   Mô hình `claude-opus-5-5`, chạy nền và trang tự hỏi kết quả mỗi 2,5 giây (tránh Cloudflare cắt kết nối sau 100 giây), mỗi tài khoản 1 việc một lúc. Bật `fallbacks: "default"`: nếu Claude từ chối vì bộ lọc an toàn thì tự chạy lại bằng mô hình dự phòng.
 - `sample-posts.json`: 3 bài mẫu, chỉ nạp (trạng thái Nháp) khi bảng `posts` còn trống.
 
 ## Báo Telegram khi có khách mới
