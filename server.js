@@ -224,10 +224,16 @@ async function renderIndex(slug) {
   const page = slug ? (c.pages?.items || []).find((x) => x.slug === slug) : null;
   if (slug && !page) return null;
   const site = String(c.seo?.siteName || '').trim();
+  // Trang chủ: lấy bài mới nhất cho khối "Tin tức" (bỏ bài chế độ quảng cáo)
+  let news = [];
+  if (!page && !c.news?.hidden) {
+    const n = Math.min(12, Math.max(1, parseInt(c.news?.count, 10) || 3));
+    news = (await db.pool.query(`SELECT slug, title, excerpt, cover, category, published_at FROM posts WHERE ${PUBLIC} AND NOT ad_mode ORDER BY published_at DESC LIMIT $1`, [n])).rows;
+  }
   return renderShell(c, {
     title: page ? (site ? `${page.title} | ${site}` : page.title) : c.seo?.title,
     desc: page ? page.subtitle : c.seo?.description,
-    globals: page ? { __PAGE__: slug } : {},
+    globals: page ? { __PAGE__: slug } : { __NEWS__: news },
   });
 }
 
@@ -529,6 +535,7 @@ async function route(req, res) {
       return send(res, html ? 200 : 404, html || (await renderIndex()).replace('</head>', '<script>window.__PAGE__="404"</script></head>'));
     }
     // Bài viết
+    if (p === '/tin-tuc' || p === '/tin-tuc/') return send(res, 301, '', { Location: blog.BASE });
     if (p === blog.BASE || p === `${blog.BASE}/`) return send(res, 200, await renderBlogHub(req, url));
     const bc = p.match(/^\/kien-thuc\/chu-de\/([a-z0-9-]{1,80})\/?$/);
     if (bc) {

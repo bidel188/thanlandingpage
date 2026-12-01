@@ -14,12 +14,30 @@
   "header": {
     "logo": "https://framerusercontent.com/images/CcJahzA47kzLDKZzrCkVemqdxs.png",
     "nav": [
-      { "label": "Phương pháp", "href": "#usp" },
-      { "label": "Sản phẩm", "href": "#banner" },
-      { "label": "Ngành ứng dụng", "href": "#industries" },
-      { "label": "Năng lực", "href": "#capabilities" },
-      { "label": "Công ty", "href": "#footer" },
-      { "label": "Liên hệ", "href": "#footer" }
+      {
+        "label": "Phương pháp",
+        "href": "#usp"
+      },
+      {
+        "label": "Sản phẩm",
+        "href": "#banner"
+      },
+      {
+        "label": "Ngành ứng dụng",
+        "href": "#industries"
+      },
+      {
+        "label": "Năng lực",
+        "href": "#capabilities"
+      },
+      {
+        "label": "Công ty",
+        "href": "#footer"
+      },
+      {
+        "label": "Liên hệ",
+        "href": "#footer"
+      }
     ],
     "ctaLabel": "Yêu cầu báo giá",
     "ctaHref": "#footer"
@@ -41,14 +59,38 @@
     "buttonLabel": "Phương pháp của chúng tôi",
     "buttonHref": "#capabilities",
     "items": [
-      { "icon": "users", "title": "Lấy khách hàng làm trung tâm", "text": "Tùy chỉnh chuyên sâu, đáp ứng nhu cầu luôn thay đổi của khách hàng ở mọi ứng dụng và thị trường." },
-      { "icon": "truck", "title": "Chuỗi cung ứng", "text": "Nguồn nguyên liệu vững chắc và công suất lớn giúp giá cả ổn định, vận hành liên tục." },
-      { "icon": "factory", "title": "Năng lực sản xuất", "text": "Than được thiết kế để đạt độ xốp, độ cứng và độ tinh khiết đồng đều trong từng lô hàng." }
+      {
+        "icon": "users",
+        "title": "Lấy khách hàng làm trung tâm",
+        "text": "Tùy chỉnh chuyên sâu, đáp ứng nhu cầu luôn thay đổi của khách hàng ở mọi ứng dụng và thị trường."
+      },
+      {
+        "icon": "truck",
+        "title": "Chuỗi cung ứng",
+        "text": "Nguồn nguyên liệu vững chắc và công suất lớn giúp giá cả ổn định, vận hành liên tục."
+      },
+      {
+        "icon": "factory",
+        "title": "Năng lực sản xuất",
+        "text": "Than được thiết kế để đạt độ xốp, độ cứng và độ tinh khiết đồng đều trong từng lô hàng."
+      }
     ],
     "stats": [
-      { "value": "8000", "unit": "tấn/năm", "label": "Công suất sản xuất" },
-      { "value": "12000", "unit": "tấn/năm", "label": "Công suất mở rộng" },
-      { "value": "5+", "unit": "ngành", "label": "Kinh nghiệm toàn cầu" }
+      {
+        "value": "8000",
+        "unit": "tấn/năm",
+        "label": "Công suất sản xuất"
+      },
+      {
+        "value": "12000",
+        "unit": "tấn/năm",
+        "label": "Công suất mở rộng"
+      },
+      {
+        "value": "5+",
+        "unit": "ngành",
+        "label": "Kinh nghiệm toàn cầu"
+      }
     ]
   },
   "industries": {
@@ -61,9 +103,15 @@
         "heading": "Nước sạch hơn nhờ than tốt hơn.",
         "text": "Than hoạt tính hiệu suất cao cho xử lý nước, loại bỏ chất hữu cơ và clo dễ dàng. Lý tưởng cho khâu lọc tinh nước sinh hoạt và nước công nghiệp.",
         "features": [
-          { "text": "Lọc nước uống" },
-          { "text": "Xử lý nước thải công nghiệp" },
-          { "text": "Giảm chất ô nhiễm và COD" }
+          {
+            "text": "Lọc nước uống"
+          },
+          {
+            "text": "Xử lý nước thải công nghiệp"
+          },
+          {
+            "text": "Giảm chất ô nhiễm và COD"
+          }
         ],
         "products": "IvarCarb™ Core",
         "button1": "Xem chi tiết",
@@ -77,9 +125,15 @@
         "heading": "Không khí sạch hơn nhờ hấp phụ chuyên sâu.",
         "text": "Than hoạt tính cao giữ lại VOC, mùi và khí độc hại cho các ứng dụng lọc khí công nghiệp và trong nhà.",
         "features": [
-          { "text": "Khử VOC và mùi" },
-          { "text": "Thu hồi dung môi" },
-          { "text": "Mặt nạ phòng độc và bộ lọc HVAC" }
+          {
+            "text": "Khử VOC và mùi"
+          },
+          {
+            "text": "Thu hồi dung môi"
+          },
+          {
+            "text": "Mặt nạ phòng độc và bộ lọc HVAC"
+          }
         ],
         "products": "IvarCarb™ Air",
         "button1": "Xem chi tiết",
@@ -93,9 +147,15 @@
         "heading": "Độ tinh khiết cho dòng quy trình khắt khe.",
         "text": "Các dòng than bền bỉ giúp loại bỏ thủy ngân, hợp chất lưu huỳnh và hydrocarbon khỏi khí và chất lỏng trong quy trình.",
         "features": [
-          { "text": "Làm sạch dung dịch amine" },
-          { "text": "Loại bỏ thủy ngân và H₂S" },
-          { "text": "Lọc tinh condensate" }
+          {
+            "text": "Làm sạch dung dịch amine"
+          },
+          {
+            "text": "Loại bỏ thủy ngân và H₂S"
+          },
+          {
+            "text": "Lọc tinh condensate"
+          }
         ],
         "products": "IvarCarb™ Process",
         "button1": "Xem chi tiết",
@@ -109,9 +169,15 @@
         "heading": "Tối đa hóa thu hồi vàng.",
         "text": "Than cứng, chống mài mòn, hấp phụ nhanh cho các hệ thống CIP, CIL và ngâm chiết đống.",
         "features": [
-          { "text": "Hấp phụ vàng trong bùn (CIP)" },
-          { "text": "Hấp phụ vàng trong quá trình ngâm chiết (CIL)" },
-          { "text": "Thu hồi từ ngâm chiết đống" }
+          {
+            "text": "Hấp phụ vàng trong bùn (CIP)"
+          },
+          {
+            "text": "Hấp phụ vàng trong quá trình ngâm chiết (CIL)"
+          },
+          {
+            "text": "Thu hồi từ ngâm chiết đống"
+          }
         ],
         "products": "IvarCarb™ Gold",
         "button1": "Xem chi tiết",
@@ -125,9 +191,15 @@
         "heading": "Tinh khiết chuẩn thực phẩm, lô nào cũng như lô nào.",
         "text": "Than ít tro, độ tinh khiết cao để khử màu, khử mùi và làm sạch thực phẩm, đồ uống.",
         "features": [
-          { "text": "Khử màu đường và siro" },
-          { "text": "Tinh lọc dầu ăn" },
-          { "text": "Lọc tinh đồ uống và nước" }
+          {
+            "text": "Khử màu đường và siro"
+          },
+          {
+            "text": "Tinh lọc dầu ăn"
+          },
+          {
+            "text": "Lọc tinh đồ uống và nước"
+          }
         ],
         "products": "IvarCarb™ Pure",
         "button1": "Xem chi tiết",
@@ -142,10 +214,34 @@
     "title": "Độ tin cậy xây dựng trên năng lực",
     "image": "https://framerusercontent.com/images/q2tsOK84jGkKeufRXtcQLtYi3Vs.png",
     "cards": [
-      { "icon": "flask", "title": "Kỹ thuật than", "text": "Danh mục đầy đủ các dòng than hoạt tính được thiết kế riêng cho từng ứng dụng.", "linkLabel": "Xem thêm", "href": "#" },
-      { "icon": "truck", "title": "Logistics tích hợp", "text": "Kiểm soát trọn vẹn từ nguồn nguyên liệu đến giao hàng, đảm bảo cung ứng ổn định và đúng hẹn.", "linkLabel": "Xem thêm", "href": "#" },
-      { "icon": "grid", "title": "Đồng nhất có kiểm soát", "text": "Chỉ số CTC và độ xốp ổn định, mang lại hiệu suất hấp phụ đáng tin cậy.", "linkLabel": "Xem thêm", "href": "#" },
-      { "icon": "factory", "title": "Nghiên cứu & sản xuất", "text": "Phát triển than hoạt tính theo hợp đồng, đáp ứng chính xác nhu cầu ứng dụng của bạn.", "linkLabel": "Xem thêm", "href": "#" }
+      {
+        "icon": "flask",
+        "title": "Kỹ thuật than",
+        "text": "Danh mục đầy đủ các dòng than hoạt tính được thiết kế riêng cho từng ứng dụng.",
+        "linkLabel": "Xem thêm",
+        "href": "#"
+      },
+      {
+        "icon": "truck",
+        "title": "Logistics tích hợp",
+        "text": "Kiểm soát trọn vẹn từ nguồn nguyên liệu đến giao hàng, đảm bảo cung ứng ổn định và đúng hẹn.",
+        "linkLabel": "Xem thêm",
+        "href": "#"
+      },
+      {
+        "icon": "grid",
+        "title": "Đồng nhất có kiểm soát",
+        "text": "Chỉ số CTC và độ xốp ổn định, mang lại hiệu suất hấp phụ đáng tin cậy.",
+        "linkLabel": "Xem thêm",
+        "href": "#"
+      },
+      {
+        "icon": "factory",
+        "title": "Nghiên cứu & sản xuất",
+        "text": "Phát triển than hoạt tính theo hợp đồng, đáp ứng chính xác nhu cầu ứng dụng của bạn.",
+        "linkLabel": "Xem thêm",
+        "href": "#"
+      }
     ]
   },
   "banner": {
@@ -159,13 +255,39 @@
     "hidden": false,
     "title": "Câu hỏi thường gặp về than hoạt tính",
     "items": [
-      { "q": "Làm sao chọn đúng loại than hoạt tính?", "a": "Tùy vào chất cần loại bỏ, môi trường (lỏng hay khí), lưu lượng và thời gian tiếp xúc. Hãy chia sẻ thông tin quy trình, kỹ sư của chúng tôi sẽ đề xuất loại than, kích thước hạt và độ hoạt tính phù hợp." },
-      { "q": "Than dạng bột và dạng hạt khác nhau thế nào?", "a": "Than bột (PAC) được châm trực tiếp rồi lọc bỏ, phù hợp xử lý theo mẻ hoặc theo mùa. Than hạt (GAC) dùng trong cột lọc cố định để xử lý liên tục và có thể tái sinh." },
-      { "q": "Vì sao nên chọn than hoạt tính gáo dừa?", "a": "Than gáo dừa có nhiều vi mao quản, độ cứng cao và ít tro, giúp hấp phụ mạnh các phân tử nhỏ và có tuổi thọ dài. Nguyên liệu cũng có thể tái tạo." },
-      { "q": "Có thể tùy chỉnh than theo yêu cầu không?", "a": "Có. Chúng tôi tùy chỉnh độ hoạt tính (CTC/iod), kích thước hạt, độ cứng, độ tro và pH, đồng thời cung cấp các dòng than rửa axit hoặc than tẩm theo ứng dụng của bạn." },
-      { "q": "Sản phẩm có chứng nhận không?", "a": "Sản phẩm được sản xuất theo hệ thống quản lý chất lượng có kiểm soát; chúng tôi cung cấp phiếu kiểm nghiệm và bảng thông số cho từng lô hàng khi có yêu cầu." },
-      { "q": "Than hoạt tính được dùng để làm gì?", "a": "Xử lý nước và nước thải, lọc khí và không khí, thu hồi vàng, chế biến dầu khí, làm sạch thực phẩm và đồ uống, cùng nhiều ứng dụng khác." }
+      {
+        "q": "Làm sao chọn đúng loại than hoạt tính?",
+        "a": "Tùy vào chất cần loại bỏ, môi trường (lỏng hay khí), lưu lượng và thời gian tiếp xúc. Hãy chia sẻ thông tin quy trình, kỹ sư của chúng tôi sẽ đề xuất loại than, kích thước hạt và độ hoạt tính phù hợp."
+      },
+      {
+        "q": "Than dạng bột và dạng hạt khác nhau thế nào?",
+        "a": "Than bột (PAC) được châm trực tiếp rồi lọc bỏ, phù hợp xử lý theo mẻ hoặc theo mùa. Than hạt (GAC) dùng trong cột lọc cố định để xử lý liên tục và có thể tái sinh."
+      },
+      {
+        "q": "Vì sao nên chọn than hoạt tính gáo dừa?",
+        "a": "Than gáo dừa có nhiều vi mao quản, độ cứng cao và ít tro, giúp hấp phụ mạnh các phân tử nhỏ và có tuổi thọ dài. Nguyên liệu cũng có thể tái tạo."
+      },
+      {
+        "q": "Có thể tùy chỉnh than theo yêu cầu không?",
+        "a": "Có. Chúng tôi tùy chỉnh độ hoạt tính (CTC/iod), kích thước hạt, độ cứng, độ tro và pH, đồng thời cung cấp các dòng than rửa axit hoặc than tẩm theo ứng dụng của bạn."
+      },
+      {
+        "q": "Sản phẩm có chứng nhận không?",
+        "a": "Sản phẩm được sản xuất theo hệ thống quản lý chất lượng có kiểm soát; chúng tôi cung cấp phiếu kiểm nghiệm và bảng thông số cho từng lô hàng khi có yêu cầu."
+      },
+      {
+        "q": "Than hoạt tính được dùng để làm gì?",
+        "a": "Xử lý nước và nước thải, lọc khí và không khí, thu hồi vàng, chế biến dầu khí, làm sạch thực phẩm và đồ uống, cùng nhiều ứng dụng khác."
+      }
     ]
+  },
+  "news": {
+    "hidden": false,
+    "title": "Tin tức & kiến thức",
+    "text": "Kinh nghiệm chọn, sử dụng và tối ưu chi phí than hoạt tính — cập nhật thường xuyên.",
+    "count": "3",
+    "buttonLabel": "Xem tất cả bài viết",
+    "menuLabel": "Tin tức"
   },
   "pages": {
     "parentLabel": "Năng lực",
@@ -180,16 +302,36 @@
         "image": "",
         "intro": "Mỗi hệ thống xử lý có đặc thù riêng về chất ô nhiễm, lưu lượng và điều kiện vận hành. Hiểu rõ bản chất của từng dòng than hoạt tính giúp chọn đúng vật liệu ngay từ đầu, tránh lãng phí và đảm bảo hiệu quả xử lý lâu dài.",
         "sections": [
-          { "heading": "Hiểu đúng từng dòng than", "text": "Than gáo dừa, than gỗ, than than đá… mỗi loại có cấu trúc lỗ xốp khác nhau. Than gáo dừa giàu vi mao quản, phù hợp hấp phụ phân tử nhỏ như clo, VOC, mùi; than có nhiều mao quản trung bình phù hợp xử lý màu và phân tử lớn hơn.", "image": "" },
-          { "heading": "Đọc hiểu thông số kỹ thuật", "text": "Chỉ số iod, CTC, diện tích bề mặt, độ cứng, độ tro, độ ẩm và kích thước hạt quyết định hiệu suất thực tế. Chúng tôi giúp bạn hiểu ý nghĩa từng thông số và mức nào là phù hợp cho ứng dụng của mình.", "image": "" },
-          { "heading": "Dạng hạt, viên, bột hay tổ ong", "text": "Than hạt và viên nén dùng cho cột lọc cố định; than bột châm trực tiếp cho xử lý theo mẻ; than tổ ong phù hợp hệ xử lý khí lưu lượng lớn, trở lực thấp. Lựa chọn đúng dạng giúp tối ưu chi phí vận hành.", "image": "" }
+          {
+            "heading": "Hiểu đúng từng dòng than",
+            "text": "Than gáo dừa, than gỗ, than than đá… mỗi loại có cấu trúc lỗ xốp khác nhau. Than gáo dừa giàu vi mao quản, phù hợp hấp phụ phân tử nhỏ như clo, VOC, mùi; than có nhiều mao quản trung bình phù hợp xử lý màu và phân tử lớn hơn.",
+            "image": ""
+          },
+          {
+            "heading": "Đọc hiểu thông số kỹ thuật",
+            "text": "Chỉ số iod, CTC, diện tích bề mặt, độ cứng, độ tro, độ ẩm và kích thước hạt quyết định hiệu suất thực tế. Chúng tôi giúp bạn hiểu ý nghĩa từng thông số và mức nào là phù hợp cho ứng dụng của mình.",
+            "image": ""
+          },
+          {
+            "heading": "Dạng hạt, viên, bột hay tổ ong",
+            "text": "Than hạt và viên nén dùng cho cột lọc cố định; than bột châm trực tiếp cho xử lý theo mẻ; than tổ ong phù hợp hệ xử lý khí lưu lượng lớn, trở lực thấp. Lựa chọn đúng dạng giúp tối ưu chi phí vận hành.",
+            "image": ""
+          }
         ],
         "highlightsTitle": "Chúng tôi hỗ trợ",
         "highlights": [
-          { "text": "Tư vấn chọn dòng than theo chất cần xử lý" },
-          { "text": "Giải thích thông số kỹ thuật dễ hiểu" },
-          { "text": "So sánh các phương án theo chi phí vận hành" },
-          { "text": "Cung cấp mẫu thử khi cần" }
+          {
+            "text": "Tư vấn chọn dòng than theo chất cần xử lý"
+          },
+          {
+            "text": "Giải thích thông số kỹ thuật dễ hiểu"
+          },
+          {
+            "text": "So sánh các phương án theo chi phí vận hành"
+          },
+          {
+            "text": "Cung cấp mẫu thử khi cần"
+          }
         ],
         "ctaTitle": "Chưa chắc nên dùng loại than nào?",
         "ctaText": "Gửi thông tin hệ thống, chúng tôi sẽ đề xuất dòng than và thông số phù hợp.",
@@ -204,16 +346,36 @@
         "image": "",
         "intro": "Với nhà máy và hệ thống xử lý, gián đoạn vật tư đồng nghĩa với gián đoạn vận hành. Chúng tôi chủ động nguồn hàng và tổ chức giao nhận để than hoạt tính luôn sẵn sàng khi bạn cần.",
         "sections": [
-          { "heading": "Nguồn hàng chủ động", "text": "Duy trì nguồn cung ổn định với nhiều dòng than và quy cách khác nhau, giúp đáp ứng cả đơn hàng thường xuyên lẫn nhu cầu phát sinh.", "image": "" },
-          { "heading": "Linh hoạt sản lượng và quy cách", "text": "Từ đơn hàng nhỏ để chạy thử đến đơn hàng định kỳ số lượng lớn; đóng gói theo bao, bao jumbo hoặc theo yêu cầu riêng của từng công trình.", "image": "" },
-          { "heading": "Giao nhận đúng tiến độ", "text": "Lên kế hoạch giao hàng theo lịch thay than của hệ thống, phối hợp vận chuyển đến tận nhà máy hoặc công trình, hạn chế thời gian dừng máy.", "image": "" }
+          {
+            "heading": "Nguồn hàng chủ động",
+            "text": "Duy trì nguồn cung ổn định với nhiều dòng than và quy cách khác nhau, giúp đáp ứng cả đơn hàng thường xuyên lẫn nhu cầu phát sinh.",
+            "image": ""
+          },
+          {
+            "heading": "Linh hoạt sản lượng và quy cách",
+            "text": "Từ đơn hàng nhỏ để chạy thử đến đơn hàng định kỳ số lượng lớn; đóng gói theo bao, bao jumbo hoặc theo yêu cầu riêng của từng công trình.",
+            "image": ""
+          },
+          {
+            "heading": "Giao nhận đúng tiến độ",
+            "text": "Lên kế hoạch giao hàng theo lịch thay than của hệ thống, phối hợp vận chuyển đến tận nhà máy hoặc công trình, hạn chế thời gian dừng máy.",
+            "image": ""
+          }
         ],
         "highlightsTitle": "Điểm nổi bật",
         "highlights": [
-          { "text": "Nguồn hàng ổn định, nhiều quy cách" },
-          { "text": "Đóng gói theo yêu cầu" },
-          { "text": "Giao hàng theo lịch vận hành" },
-          { "text": "Hỗ trợ đơn hàng định kỳ" }
+          {
+            "text": "Nguồn hàng ổn định, nhiều quy cách"
+          },
+          {
+            "text": "Đóng gói theo yêu cầu"
+          },
+          {
+            "text": "Giao hàng theo lịch vận hành"
+          },
+          {
+            "text": "Hỗ trợ đơn hàng định kỳ"
+          }
         ],
         "ctaTitle": "Cần lên kế hoạch cung ứng định kỳ?",
         "ctaText": "Cho chúng tôi biết sản lượng và lịch thay than, chúng tôi sẽ đề xuất phương án cung ứng phù hợp.",
@@ -228,16 +390,36 @@
         "image": "",
         "intro": "Hiệu quả xử lý chỉ ổn định khi vật liệu ổn định. Chúng tôi chú trọng kiểm soát thông số giữa các lô hàng để hệ thống của bạn vận hành đều đặn, không phải điều chỉnh liên tục.",
         "sections": [
-          { "heading": "Kiểm soát thông số then chốt", "text": "Các chỉ tiêu như chỉ số iod/CTC, độ cứng, độ tro, độ ẩm và phân bố kích thước hạt được theo dõi cho từng lô, đảm bảo bám sát thông số đã cam kết.", "image": "" },
-          { "heading": "Hồ sơ rõ ràng cho từng lô", "text": "Cung cấp phiếu kết quả kiểm tra (COA) và bảng thông số kỹ thuật khi có yêu cầu, giúp bạn dễ dàng đối chiếu và lưu hồ sơ chất lượng.", "image": "" },
-          { "heading": "Ổn định khi sử dụng lâu dài", "text": "Độ đồng nhất giữa các lô giúp thời gian sử dụng và chu kỳ thay than dễ dự đoán, thuận lợi cho kế hoạch bảo trì và kiểm soát chi phí.", "image": "" }
+          {
+            "heading": "Kiểm soát thông số then chốt",
+            "text": "Các chỉ tiêu như chỉ số iod/CTC, độ cứng, độ tro, độ ẩm và phân bố kích thước hạt được theo dõi cho từng lô, đảm bảo bám sát thông số đã cam kết.",
+            "image": ""
+          },
+          {
+            "heading": "Hồ sơ rõ ràng cho từng lô",
+            "text": "Cung cấp phiếu kết quả kiểm tra (COA) và bảng thông số kỹ thuật khi có yêu cầu, giúp bạn dễ dàng đối chiếu và lưu hồ sơ chất lượng.",
+            "image": ""
+          },
+          {
+            "heading": "Ổn định khi sử dụng lâu dài",
+            "text": "Độ đồng nhất giữa các lô giúp thời gian sử dụng và chu kỳ thay than dễ dự đoán, thuận lợi cho kế hoạch bảo trì và kiểm soát chi phí.",
+            "image": ""
+          }
         ],
         "highlightsTitle": "Cam kết",
         "highlights": [
-          { "text": "Thông số ổn định giữa các lô" },
-          { "text": "COA và bảng thông số khi có yêu cầu" },
-          { "text": "Hỗ trợ đối chiếu chất lượng" },
-          { "text": "Chu kỳ thay than dễ dự đoán" }
+          {
+            "text": "Thông số ổn định giữa các lô"
+          },
+          {
+            "text": "COA và bảng thông số khi có yêu cầu"
+          },
+          {
+            "text": "Hỗ trợ đối chiếu chất lượng"
+          },
+          {
+            "text": "Chu kỳ thay than dễ dự đoán"
+          }
         ],
         "ctaTitle": "Cần thông số kỹ thuật chi tiết?",
         "ctaText": "Liên hệ để nhận bảng thông số và COA của dòng than bạn quan tâm.",
@@ -252,17 +434,39 @@
         "image": "",
         "intro": "Không có một loại than phù hợp cho mọi hệ thống. Chúng tôi bắt đầu từ chính bài toán của bạn — chất cần xử lý, lưu lượng, thiết bị hiện có — để đề xuất giải pháp sát với thực tế vận hành.",
         "sections": [
-          { "heading": "Khảo sát nhu cầu xử lý", "text": "Tìm hiểu nguồn nước hoặc dòng khí, thành phần ô nhiễm, tiêu chuẩn đầu ra và điều kiện vận hành để xác định đúng yêu cầu kỹ thuật.", "image": "" },
-          { "heading": "Đề xuất dòng than và quy cách", "text": "Đề xuất loại than, kích thước hạt, lượng sử dụng và cách nạp phù hợp với thiết bị hiện có như cột lọc, tháp hấp phụ hay hệ châm bột.", "image": "" },
-          { "heading": "Đồng hành trong vận hành", "text": "Hỗ trợ theo dõi hiệu quả sau khi đưa vào sử dụng, tư vấn thời điểm thay than và điều chỉnh khi điều kiện vận hành thay đổi.", "image": "" }
+          {
+            "heading": "Khảo sát nhu cầu xử lý",
+            "text": "Tìm hiểu nguồn nước hoặc dòng khí, thành phần ô nhiễm, tiêu chuẩn đầu ra và điều kiện vận hành để xác định đúng yêu cầu kỹ thuật.",
+            "image": ""
+          },
+          {
+            "heading": "Đề xuất dòng than và quy cách",
+            "text": "Đề xuất loại than, kích thước hạt, lượng sử dụng và cách nạp phù hợp với thiết bị hiện có như cột lọc, tháp hấp phụ hay hệ châm bột.",
+            "image": ""
+          },
+          {
+            "heading": "Đồng hành trong vận hành",
+            "text": "Hỗ trợ theo dõi hiệu quả sau khi đưa vào sử dụng, tư vấn thời điểm thay than và điều chỉnh khi điều kiện vận hành thay đổi.",
+            "image": ""
+          }
         ],
         "highlightsTitle": "Ứng dụng tiêu biểu",
         "highlights": [
-          { "text": "Lọc nước và xử lý nước thải" },
-          { "text": "Xử lý khí thải, mùi và VOC" },
-          { "text": "Dầu khí, hóa dầu" },
-          { "text": "Thu hồi vàng, kim loại quý" },
-          { "text": "Thực phẩm và đồ uống" }
+          {
+            "text": "Lọc nước và xử lý nước thải"
+          },
+          {
+            "text": "Xử lý khí thải, mùi và VOC"
+          },
+          {
+            "text": "Dầu khí, hóa dầu"
+          },
+          {
+            "text": "Thu hồi vàng, kim loại quý"
+          },
+          {
+            "text": "Thực phẩm và đồ uống"
+          }
         ],
         "ctaTitle": "Hãy kể cho chúng tôi về hệ thống của bạn",
         "ctaText": "Chia sẻ ứng dụng và sản lượng, chúng tôi sẽ đề xuất giải pháp và báo giá phù hợp.",
@@ -276,11 +480,31 @@
     "shortTitle": "Kiến thức",
     "intro": "Hướng dẫn chọn, sử dụng và tối ưu chi phí than hoạt tính cho xử lý nước, khí thải và công nghiệp — do kỹ sư của chúng tôi biên soạn.",
     "categories": [
-      { "name": "Kiến thức cơ bản", "slug": "kien-thuc-co-ban", "desc": "Than hoạt tính là gì, các loại than và những chỉ số kỹ thuật cần biết." },
-      { "name": "Ứng dụng theo ngành", "slug": "ung-dung-theo-nganh", "desc": "Cách dùng than hoạt tính trong xử lý nước, nước thải, khí thải, mùi, VOC và các ngành công nghiệp." },
-      { "name": "Hướng dẫn kỹ thuật", "slug": "huong-dan-ky-thuat", "desc": "Tính lượng than, nạp than, thời điểm thay than và vận hành hệ thống hấp phụ." },
-      { "name": "Chọn mua & báo giá", "slug": "chon-mua-bao-gia", "desc": "So sánh các loại than, giá tham khảo và tiêu chí chọn nhà cung cấp." },
-      { "name": "Dự án thực tế", "slug": "du-an-thuc-te", "desc": "Các dự án và kết quả sử dụng than hoạt tính thực tế." }
+      {
+        "name": "Kiến thức cơ bản",
+        "slug": "kien-thuc-co-ban",
+        "desc": "Than hoạt tính là gì, các loại than và những chỉ số kỹ thuật cần biết."
+      },
+      {
+        "name": "Ứng dụng theo ngành",
+        "slug": "ung-dung-theo-nganh",
+        "desc": "Cách dùng than hoạt tính trong xử lý nước, nước thải, khí thải, mùi, VOC và các ngành công nghiệp."
+      },
+      {
+        "name": "Hướng dẫn kỹ thuật",
+        "slug": "huong-dan-ky-thuat",
+        "desc": "Tính lượng than, nạp than, thời điểm thay than và vận hành hệ thống hấp phụ."
+      },
+      {
+        "name": "Chọn mua & báo giá",
+        "slug": "chon-mua-bao-gia",
+        "desc": "So sánh các loại than, giá tham khảo và tiêu chí chọn nhà cung cấp."
+      },
+      {
+        "name": "Dự án thực tế",
+        "slug": "du-an-thuc-te",
+        "desc": "Các dự án và kết quả sử dụng than hoạt tính thực tế."
+      }
     ],
     "defaultAuthor": "",
     "formTitle": "Nhận báo giá & tư vấn miễn phí",
@@ -334,8 +558,14 @@
     "ctaHref": "#",
     "logo": "https://framerusercontent.com/images/RC08RV0KYiUNCvHbYSInGKfUpUE.png",
     "addresses": [
-      { "title": "Trụ sở chính", "lines": "1604 Lodha Supremus,\nDr. E. Moses Road, Worli,\nMumbai, Maharashtra,\n400 018, Ấn Độ" },
-      { "title": "Nhà máy sản xuất", "lines": "Lô R28 - R30, KCN SIPCOT\nPerundurai, quận Erode,\nTamil Nadu\n638 052, Ấn Độ" }
+      {
+        "title": "Trụ sở chính",
+        "lines": "1604 Lodha Supremus,\nDr. E. Moses Road, Worli,\nMumbai, Maharashtra,\n400 018, Ấn Độ"
+      },
+      {
+        "title": "Nhà máy sản xuất",
+        "lines": "Lô R28 - R30, KCN SIPCOT\nPerundurai, quận Erode,\nTamil Nadu\n638 052, Ấn Độ"
+      }
     ],
     "email": "info@ivarcarbons.com",
     "phone": "+91-22-3521-7590",
@@ -343,30 +573,72 @@
       {
         "title": "Ngành ứng dụng",
         "links": [
-          { "label": "Xử lý nước", "href": "#industries" },
-          { "label": "Lọc khí & không khí", "href": "#industries" },
-          { "label": "Dầu khí", "href": "#industries" },
-          { "label": "Khai thác vàng", "href": "#industries" },
-          { "label": "Thực phẩm & đồ uống", "href": "#industries" }
+          {
+            "label": "Xử lý nước",
+            "href": "#industries"
+          },
+          {
+            "label": "Lọc khí & không khí",
+            "href": "#industries"
+          },
+          {
+            "label": "Dầu khí",
+            "href": "#industries"
+          },
+          {
+            "label": "Khai thác vàng",
+            "href": "#industries"
+          },
+          {
+            "label": "Thực phẩm & đồ uống",
+            "href": "#industries"
+          }
         ]
       },
       {
         "title": "Năng lực",
         "links": [
-          { "label": "Kỹ thuật than", "href": "#capabilities" },
-          { "label": "Logistics tích hợp", "href": "#capabilities" },
-          { "label": "Nghiên cứu & sản xuất theo hợp đồng", "href": "#capabilities" },
-          { "label": "Đồng nhất có kiểm soát", "href": "#capabilities" }
+          {
+            "label": "Kỹ thuật than",
+            "href": "#capabilities"
+          },
+          {
+            "label": "Logistics tích hợp",
+            "href": "#capabilities"
+          },
+          {
+            "label": "Nghiên cứu & sản xuất theo hợp đồng",
+            "href": "#capabilities"
+          },
+          {
+            "label": "Đồng nhất có kiểm soát",
+            "href": "#capabilities"
+          }
         ]
       },
       {
         "title": "Công ty",
         "links": [
-          { "label": "Về chúng tôi", "href": "#" },
-          { "label": "Sản phẩm", "href": "#" },
-          { "label": "Cơ sở hạ tầng", "href": "#" },
-          { "label": "Cam kết bền vững", "href": "#" },
-          { "label": "Tài liệu", "href": "#" }
+          {
+            "label": "Về chúng tôi",
+            "href": "#"
+          },
+          {
+            "label": "Sản phẩm",
+            "href": "#"
+          },
+          {
+            "label": "Cơ sở hạ tầng",
+            "href": "#"
+          },
+          {
+            "label": "Cam kết bền vững",
+            "href": "#"
+          },
+          {
+            "label": "Tài liệu",
+            "href": "#"
+          }
         ]
       }
     ],

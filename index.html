@@ -50,7 +50,7 @@ section { padding-block: 112px; }
 .header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .header .container { display: flex; align-items: center; justify-content: space-between; height: 76px; gap: 24px; }
 .logo img { height: 40px; width: auto; }
-.nav { display: flex; gap: 28px; font-size: 17px; font-weight: 600; color: var(--text); }
+.nav { display: flex; flex: 1 1 auto; min-width: 0; justify-content: center; gap: 16px; font-size: 16px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; }
 .nav a:hover { color: var(--accent); }
 .header-right { display: flex; align-items: center; gap: 12px; }
 .header .btn { padding: 12px 18px; font-size: 16px; }
@@ -60,7 +60,7 @@ section { padding-block: 112px; }
 .h-phone small { font-size: 14px; color: var(--muted); }
 .h-phone b { font-size: 20px; letter-spacing: .01em; }
 .h-phone:hover b { color: var(--accent); }
-@media (max-width: 1199px) { .h-phone small { display: none; } .h-phone b { font-size: 18px; } }
+@media (max-width: 1365px) { .h-phone small { display: none; } .h-phone b { font-size: 18px; } }
 @media (max-width: 480px) { .h-phone > svg { width: 32px; height: 32px; padding: 7px; } .h-phone b { font-size: 16px; } .logo img { height: 34px; } }
 .burger { display: none; background: none; border: 0; padding: 8px; cursor: pointer; color: var(--text); }
 .burger svg { width: 26px; height: 26px; }
@@ -75,6 +75,21 @@ section { padding-block: 112px; }
 
 /* USP */
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; margin-bottom: 56px; }
+/* Tin tức trên trang chủ */
+.news-intro { margin-top: 12px; max-width: 640px; }
+.news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.news-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--white); transition: box-shadow .2s, transform .2s; }
+.news-card:hover { box-shadow: 0 10px 30px rgba(0,0,0,.08); transform: translateY(-2px); }
+.news-img { aspect-ratio: 16 / 10; background: var(--soft); overflow: hidden; }
+.news-img img { width: 100%; height: 100%; object-fit: cover; }
+.news-body { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 22px; flex: 1; }
+.news-cat { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.news-body h3 { font-size: 21px; line-height: 1.35; letter-spacing: -0.01em; }
+.news-body p { font-size: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.news-date { margin-top: auto; padding-top: 6px; font-size: 14px; color: var(--muted); }
+.news-empty { padding: 24px; border: 1px dashed var(--line); border-radius: var(--radius); }
+@media (max-width: 1000px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .news-grid { grid-template-columns: 1fr; } }
 .sec-head h2 { max-width: 26ch; }
 .usp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .usp-card { border-top: 2px solid var(--line); padding-top: 28px; }
@@ -282,9 +297,14 @@ body.preview .flash { outline: 3px solid var(--accent) !important; outline-offse
   .cap-img { min-height: 320px; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
 }
+/* Menu không đủ chỗ trên 1 dòng (JS đặt class compact) → dùng nút ☰ như điện thoại */
+.header.compact .burger { display: block; }
+.header.compact .nav { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 16px 20px 24px; gap: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+.header.compact .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+.header.compact.open .nav { display: flex; }
 @media (max-width: 1023px) {
   .burger { display: block; }
-  .nav { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 16px 20px 24px; gap: 0; border-bottom: 1px solid var(--line); }
+  .nav { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #fff; flex-direction: column; padding: 16px 20px 24px; gap: 0; border-bottom: 1px solid var(--line); overflow: visible; }
   .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
   .header.open .nav { display: flex; }
   .panel, .faq-wrap { grid-template-columns: 1fr; gap: 32px; }
@@ -421,6 +441,62 @@ if (!PREVIEW) captureSource();
 const DEFAULT_APPLICATIONS = 'Xử lý nước, nước thải\nXử lý khí thải, mùi, VOC\nDầu khí, hóa dầu\nVàng, kim loại quý\nThực phẩm, đồ uống\nKhác';
 const DEFAULT_VOLUMES = 'Dưới 1 tấn\n1 – 5 tấn\n5 – 20 tấn\nTrên 20 tấn\nChưa xác định';
 
+/* ---- Tin tức: bài mới nhất trên trang chủ + mục trên menu ---- */
+const NEWS = window.__NEWS__ || [];
+// Thêm "Tin tức" vào menu nếu menu chưa có link tới trang bài viết
+function navItems(c) {
+  const nav = c.header?.nav || [];
+  const label = String(c.news?.menuLabel || '').trim();
+  if (!label || nav.some((n) => /^\/(kien-thuc|tin-tuc)\/?$/.test(String(n.href || '').trim()))) return nav;
+  const at = nav.findIndex((n) => /liên hệ/i.test(n.label || ''));
+  const item = { label, href: '/kien-thuc' };
+  return at >= 0 ? [...nav.slice(0, at), item, ...nav.slice(at)] : [...nav, item];
+}
+const newsDate = (d) => { try { return new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch { return ''; } };
+function renderNews(c) {
+  const n = c.news || {};
+  if (n.hidden) return '';
+  const cats = c.blog?.categories || [];
+  const posts = NEWS.slice(0, Math.min(12, Math.max(1, parseInt(n.count, 10) || 3)));
+  if (!posts.length && !PREVIEW) return '';
+  return `
+  <section id="tin-tuc" class="news">
+    <div class="container">
+      <div class="sec-head reveal">
+        <div><h2${ed('news.title')}>${nl(n.title || 'Tin tức')}</h2>${n.text ? `<p class="news-intro"${ed('news.text')}>${nl(n.text)}</p>` : ''}</div>
+        ${n.buttonLabel ? `<a class="btn btn-outline" href="/kien-thuc"${ed('news.buttonLabel')}>${esc(n.buttonLabel)} ${arrow}</a>` : ''}
+      </div>
+      ${posts.length ? `<div class="news-grid">${posts.map((p) => {
+        const cat = cats.find((x) => x.slug === p.category);
+        return `<a class="news-card reveal" href="/kien-thuc/${esc(p.slug)}">
+          <div class="news-img">${p.cover ? `<img src="${esc(imgW(p.cover, 600))}"${srcset(p.cover, [400, 800], '(max-width: 809px) 100vw, 400px')} alt="${esc(p.title)}" loading="lazy" decoding="async">` : ''}</div>
+          <div class="news-body">
+            ${cat ? `<span class="news-cat">${esc(cat.name)}</span>` : ''}
+            <h3>${esc(p.title)}</h3>
+            ${p.excerpt ? `<p>${esc(p.excerpt)}</p>` : ''}
+            <span class="news-date">${newsDate(p.published_at)}</span>
+          </div>
+        </a>`; }).join('')}</div>`
+      : '<p class="news-empty">Chưa có bài viết nào được đăng — khối này tự hiện trên web khi bạn đăng bài đầu tiên.</p>'}
+    </div>
+  </section>`;
+}
+
+// Menu dài hơn chỗ trống thì chuyển sang nút ☰ (không để chữ bị cắt hay xuống dòng)
+function fitNav() {
+  const hd = document.querySelector('.header'), nav = hd?.querySelector('.nav');
+  if (!nav) return;
+  hd.classList.remove('compact');
+  if (getComputedStyle(nav).position === 'absolute') return; // đang ở chế độ điện thoại
+  // Đo tổng chiều rộng các mục (scrollWidth không tính phần tràn bên trái khi căn giữa)
+  const items = [...nav.children], gap = parseFloat(getComputedStyle(nav).columnGap) || 0;
+  const need = items.reduce((w, a) => w + a.getBoundingClientRect().width, 0) + gap * Math.max(0, items.length - 1);
+  if (need > nav.clientWidth + 1) hd.classList.add('compact');
+}
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitNav, 100); });
+document.fonts?.ready.then(fitNav);
+document.fonts?.addEventListener?.('loadingdone', fitNav); // font web tải xong thì chữ rộng hơn: đo lại
+
 function render(c) {
   content = c;
   const t = c.theme || {};
@@ -447,7 +523,7 @@ function render(c) {
   <header class="header${adMode ? ' ad-header' : ''}" id="top">
     <div class="container">
       <a href="${BLOG ? '/' : '#top'}" class="logo"${ed('header.logo')}><img src="${esc(imgW(h.logo, 240))}" alt="Logo" decoding="async"></a>
-      <nav class="nav">${(h.nav || []).map((n, i) => `<a href="${esc(n.href)}"${ed(`header.nav.${i}.label`)}>${esc(n.label)}</a>`).join('')}</nav>
+      <nav class="nav">${navItems(c).map((n, i) => `<a href="${esc(n.href)}"${ed(`header.nav.${i}.label`)}>${esc(n.label)}</a>`).join('')}</nav>
       <div class="header-right">
         ${adTel ? `<a class="h-phone" href="tel:${esc(adTel)}"${ed('quote.phone')}>${PHONE_ICON}<span><small>${esc(c.company?.hours ? `Hotline · ${c.company.hours}` : 'Hotline')}</small><b>${esc(c.quote.phone)}</b></span></a>` : ''}
         ${h.ctaLabel ? `<a class="btn btn-accent" href="${esc(go(h.ctaHref))}"${ed('header.ctaLabel')}>${esc(h.ctaLabel)} ${arrow}</a>` : ''}
@@ -564,6 +640,7 @@ function render(c) {
       </div>
     </div>
   </section>`}
+  ${renderNews(c)}
   ${renderCompany(c)}
   `}
 
@@ -594,6 +671,7 @@ function render(c) {
   </footer>`;
 
   if (BLOG) mountBlog(c);
+  fitNav();
   // Trên trang con: link "#section" của trang chủ phải trỏ về "/#section"
   if (page || notFound || BLOG) document.querySelectorAll('#app a[href^="#"]').forEach((a) => {
     const hash = a.getAttribute('href');
