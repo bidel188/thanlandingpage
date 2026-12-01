@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sản phẩm · Admin</title>
+<style>
+:root { --bg: #f4f4f5; --panel: #fff; --line: #e4e4e7; --text: #18181b; --muted: #71717a; --accent: #ED3833; --blue: #2563eb; --green: #16a34a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg); }
+button { font: inherit; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+a { color: var(--blue); }
+
+/* Thanh trên */
+.top { position: sticky; top: 0; z-index: 10; height: 58px; background: var(--panel); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.brand i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.spacer { flex: 1; }
+.tbtn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; color: var(--text); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tbtn:hover { background: var(--bg); }
+.tbtn:disabled { opacity: .45; cursor: default; }
+.tbtn.dark { background: var(--text); color: #fff; border-color: var(--text); }
+.tbtn.dark:hover { background: #000; }
+.tbtn.sm { padding: 6px 10px; font-size: 14px; }
+.tbtn.danger { color: #b91c1c; }
+.tbtn.confirm { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+.status { font-size: 14px; color: var(--muted); }
+.status.dirty { color: #b45309; font-weight: 600; }
+
+/* Nội dung */
+.wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 100px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+.lead { color: var(--muted); margin: 0 0 24px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+.card h2 { font-size: 17px; margin: 0 0 14px; }
+.f { display: grid; gap: 6px; margin-bottom: 14px; font-weight: 600; font-size: 14px; }
+.f small { font-weight: 400; color: var(--muted); }
+.f input[type=text], .f textarea { width: 100%; border: 1px solid #d4d4d8; border-radius: 8px; padding: 10px 12px; background: #fff; font-weight: 400; font-size: 15px; }
+.f textarea { resize: vertical; min-height: 80px; }
+.f input:focus, .f textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--blue); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-bottom: 14px; cursor: pointer; }
+.check input { width: 18px; height: 18px; }
+
+/* Danh sách sản phẩm */
+.list-head { display: flex; align-items: center; gap: 12px; margin: 8px 0 12px; }
+.list-head h2 { font-size: 18px; margin: 0 auto 0 0; }
+.prod { display: grid; grid-template-columns: 34px 96px 1fr auto; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.prod.off { opacity: .6; }
+.prod .num { display: grid; gap: 4px; }
+.prod .num button { border: 1px solid var(--line); background: #fff; border-radius: 6px; height: 26px; color: var(--muted); }
+.prod .num button:hover:not(:disabled) { background: var(--bg); color: var(--text); }
+.prod .num button:disabled { opacity: .3; cursor: default; }
+.prod .th { width: 96px; height: 72px; border-radius: 8px; background: var(--bg) center/cover; display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+.prod h3 { margin: 0 0 2px; font-size: 16px; }
+.prod .sub { font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.chip { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; vertical-align: 2px; }
+.chip.on { background: #dcfce7; color: #15803d; }
+.chip.off { background: #f4f4f5; color: var(--muted); }
+.prod .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.empty { text-align: center; color: var(--muted); padding: 48px 20px; background: #fff; border: 1px dashed var(--line); border-radius: 12px; }
+
+/* Hộp sửa sản phẩm */
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: start center; overflow-y: auto; padding: 32px 16px; }
+.dialog { width: 100%; max-width: 680px; background: #fff; border-radius: 14px; box-shadow: 0 24px 80px rgba(0,0,0,.25); }
+.dlg-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { margin: 0 auto 0 0; font-size: 18px; }
+.dlg-body { padding: 20px; }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.img-box { display: grid; grid-template-columns: 200px 1fr; gap: 14px; align-items: center; }
+.img-prev { width: 200px; aspect-ratio: 5/4; border-radius: 10px; border: 2px dashed #d4d4d8; background: var(--bg) center/cover no-repeat; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 8px; cursor: pointer; }
+.img-prev.has { border-style: solid; border-color: var(--line); color: transparent; }
+.img-prev.drag { border-color: var(--blue); background-color: #eff6ff; }
+.img-prev.loading { opacity: .5; }
+.img-acts { display: grid; gap: 8px; }
+.sec-label { margin: 6px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100; background: var(--text); color: #fff; padding: 11px 18px; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 30px rgba(0,0,0,.2); max-width: calc(100% - 32px); }
+.toast.err { background: #b91c1c; }
+
+@media (max-width: 640px) {
+  .top .status, .top .brand { display: none; }
+  .row2, .img-box { grid-template-columns: 1fr; }
+  .img-prev { width: 100%; }
+  .prod { grid-template-columns: 34px 1fr; }
+  .prod .th { display: none; }
+  .prod .acts { grid-column: 1 / -1; justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="tbtn" href="/admin" title="Về trang chỉnh landing">← Landing</a>
+  <div class="brand"><i></i> Sản phẩm</div>
+  <span class="spacer"></span>
+  <span class="status" id="status">Đang tải…</span>
+  <a class="tbtn" href="/#san-pham" target="_blank">Xem trên web ↗</a>
+  <button class="tbtn dark" id="save" title="Ctrl+S" disabled>💾 Lưu</button>
+</div>
+
+<div class="wrap" id="main" hidden>
+  <h1>Quản lý sản phẩm</h1>
+  <p class="lead">Sản phẩm hiện ở mục <b>Sản phẩm</b> trên trang chủ, mỗi sản phẩm là một tab. Sửa xong nhớ bấm <b>💾 Lưu</b>.</p>
+
+  <div class="card">
+    <h2>Cài đặt chung của mục</h2>
+    <label class="check"><input type="checkbox" data-sec="show"> Hiện mục Sản phẩm trên trang chủ</label>
+    <label class="f">Tiêu đề mục<input type="text" data-sec="title"></label>
+    <label class="f">Dòng giới thiệu dưới tiêu đề <small>(để trống = không hiện)</small><textarea data-sec="intro" rows="2"></textarea></label>
+    <p style="margin:0;font-size:14px;color:var(--muted)">Để menu trỏ tới mục này: ở trang Landing → Header → link của mục menu "Sản phẩm" đặt là <b>#san-pham</b>.</p>
+  </div>
+
+  <div class="list-head">
+    <h2 id="count">Sản phẩm</h2>
+    <button class="tbtn dark" id="add">＋ Thêm sản phẩm</button>
+  </div>
+  <div id="list"></div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">Sửa sản phẩm</h2>
+      <button class="tbtn sm" data-close>✕ Đóng</button>
+    </div>
+    <div class="dlg-body" id="form"></div>
+    <div class="dlg-foot">
+      <button class="tbtn dark" data-close>Xong</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="links">
+  <option value="#bao-gia">Mở popup báo giá</option>
+  <option value="/kien-thuc">Trang Kiến thức (bài viết)</option>
+  <option value="#industries">Ngành ứng dụng</option>
+  <option value="#capabilities">Năng lực</option>
+  <option value="#faq">Câu hỏi thường gặp</option>
+  <option value="#footer">Chân trang</option>
+</datalist>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const thumb = (u) => (u && u.startsWith('/') && !u.endsWith('.svg') ? `${u}?w=240` : u || '');
+
+let data = null, saved = '', editing = -1, confirmDel = -1;
+
+/* ---------- Gọi API ---------- */
+async function api(method, url, body, headers = {}) {
+  const isJson = body !== undefined && !(body instanceof Blob);
+  const res = await fetch(url, {
+    method,
+    headers: { 'X-Requested-With': 'admin', ...(isJson ? { 'Content-Type': 'application/json' } : {}), ...headers },
+    body: isJson ? JSON.stringify(body) : body,
+  });
+  const out = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    toast('Phiên đăng nhập hết hạn: đăng nhập ở tab mới rồi quay lại bấm Lưu (nội dung đang sửa vẫn còn)', true);
+    window.open('/login', '_blank');
+    throw new Error('Phiên đăng nhập đã hết hạn');
+  }
+  if (!res.ok) throw new Error(out.error || `Lỗi ${res.status}`);
+  return out;
+}
+
+let toastTimer;
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, err ? 6000 : 3000);
+}
+
+/* ---------- Trạng thái đã lưu / chưa lưu ---------- */
+const dirty = () => JSON.stringify(data) !== saved;
+function changed() {
+  const d = dirty(), st = $('#status');
+  st.textContent = d ? '● Có thay đổi chưa lưu' : '✓ Đã lưu';
+  st.classList.toggle('dirty', d);
+  $('#save').disabled = !d;
+}
+addEventListener('beforeunload', (e) => { if (data && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Danh sách ---------- */
+function renderList() {
+  const tabs = data.tabs;
+  $('#count').textContent = `Sản phẩm (${tabs.length})`;
+  $('#list').innerHTML = tabs.length ? tabs.map((p, i) => `
+    <div class="prod${p.hidden ? ' off' : ''}">
+      <div class="num">
+        <button data-up="${i}" title="Đưa lên trên" ${i === 0 ? 'disabled' : ''}>▲</button>
+        <button data-down="${i}" title="Đưa xuống dưới" ${i === tabs.length - 1 ? 'disabled' : ''}>▼</button>
+      </div>
+      <div class="th" style="${p.image ? `background-image:url('${esc(thumb(p.image))}')` : ''}">${p.image ? '' : 'Chưa có ảnh'}</div>
+      <div>
+        <h3>${esc(p.name || '(Chưa đặt tên)')}<span class="chip ${p.hidden ? 'off' : 'on'}">${p.hidden ? 'Đang ẩn' : 'Đang hiện'}</span></h3>
+        <div class="sub">${esc(p.heading || p.text || '')}</div>
+      </div>
+      <div class="acts">
+        <button class="tbtn sm" data-edit="${i}">✏️ Sửa</button>
+        <button class="tbtn sm" data-toggle="${i}">${p.hidden ? '👁 Hiện' : '🙈 Ẩn'}</button>
+        <button class="tbtn sm danger${confirmDel === i ? ' confirm' : ''}" data-del="${i}">${confirmDel === i ? 'Bấm lần nữa để xoá' : '🗑 Xoá'}</button>
+      </div>
+    </div>`).join('') : '<div class="empty">Chưa có sản phẩm nào. Bấm <b>＋ Thêm sản phẩm</b> để bắt đầu.</div>';
+}
+
+function renderSection() {
+  document.querySelector('[data-sec="show"]').checked = !data.hidden;
+  document.querySelector('[data-sec="title"]').value = data.title || '';
+  document.querySelector('[data-sec="intro"]').value = data.intro || '';
+}
+
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset.sec;
+  if (k) {
+    if (k === 'show') data.hidden = !e.target.checked; else data[k] = e.target.value;
+    return changed();
+  }
+  const f = e.target.dataset.f;
+  if (f && editing >= 0) {
+    const p = data.tabs[editing];
+    if (f === 'features') p.features = e.target.value.split('\n').map((x) => x.trim()).filter(Boolean).map((text) => ({ text }));
+    else p[f] = e.target.value;
+    if (f === 'image') setPreview(p.image);
+    changed();
+  }
+});
+
+$('#list').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const tabs = data.tabs, d = b.dataset;
+  if (d.del === undefined) confirmDel = -1;
+  if (d.up !== undefined) { const i = +d.up; [tabs[i - 1], tabs[i]] = [tabs[i], tabs[i - 1]]; }
+  else if (d.down !== undefined) { const i = +d.down; [tabs[i + 1], tabs[i]] = [tabs[i], tabs[i + 1]]; }
+  else if (d.toggle !== undefined) { const p = tabs[+d.toggle]; if (p.hidden) delete p.hidden; else p.hidden = true; }
+  else if (d.edit !== undefined) return openEdit(+d.edit);
+  else if (d.del !== undefined) {
+    const i = +d.del;
+    if (confirmDel !== i) { confirmDel = i; return renderList(); }
+    tabs.splice(i, 1); confirmDel = -1;
+    toast('Đã xoá sản phẩm. Bấm 💾 Lưu để áp dụng lên web.');
+  }
+  renderList(); changed();
+});
+
+$('#add').onclick = () => {
+  data.tabs.push({ name: 'Sản phẩm mới', image: '', heading: '', text: '', features: [], productsLabel: 'Phù hợp cho', products: '', button1: 'Nhận báo giá', button1Href: '#bao-gia', button2: '', button2Href: '' });
+  renderList(); changed();
+  openEdit(data.tabs.length - 1);
+};
+
+/* ---------- Hộp sửa ---------- */
+function openEdit(i) {
+  editing = i;
+  const p = data.tabs[i];
+  const v = (k) => esc(p[k] || '');
+  $('#dlgTitle').textContent = p.name ? `Sửa: ${p.name}` : 'Sửa sản phẩm';
+  $('#form').innerHTML = `
+    <label class="f">Tên sản phẩm <small>(hiện trên nút tab)</small><input type="text" data-f="name" value="${v('name')}"></label>
+    <div class="f">Ảnh sản phẩm <small>(ảnh ngang, tỉ lệ khoảng 5:4)</small></div>
+    <div class="img-box" style="margin-bottom:14px">
+      <div class="img-prev" id="imgPrev" title="Bấm hoặc kéo-thả ảnh vào đây">Bấm hoặc kéo-thả ảnh vào đây</div>
+      <div class="img-acts">
+        <button type="button" class="tbtn" id="pick">📷 Chọn ảnh từ máy</button>
+        <label class="f" style="margin:0">Hoặc dán link ảnh<input type="text" data-f="image" value="${v('image')}" placeholder="https://…"></label>
+      </div>
+    </div>
+    <label class="f">Tiêu đề lớn<textarea data-f="heading" rows="2">${v('heading')}</textarea></label>
+    <label class="f">Mô tả<textarea data-f="text" rows="3">${v('text')}</textarea></label>
+    <label class="f">Các ý nổi bật <small>(mỗi dòng một ý, hiện kèm dấu ✓)</small><textarea data-f="features" rows="4">${esc((p.features || []).map((x) => x.text).join('\n'))}</textarea></label>
+    <div class="sec-label">Ô thông tin (để trống nội dung = không hiện)</div>
+    <div class="row2">
+      <label class="f">Nhãn<input type="text" data-f="productsLabel" value="${v('productsLabel')}" placeholder="Phù hợp cho"></label>
+      <label class="f">Nội dung<input type="text" data-f="products" value="${v('products')}"></label>
+    </div>
+    <div class="sec-label">Nút bấm (để trống chữ = không hiện nút). Link <b>#bao-gia</b> = mở popup báo giá</div>
+    <div class="row2">
+      <label class="f">Nút 1: chữ<input type="text" data-f="button1" value="${v('button1')}"></label>
+      <label class="f">Nút 1: link<input type="text" data-f="button1Href" value="${v('button1Href')}" list="links" placeholder="#bao-gia"></label>
+      <label class="f">Nút 2: chữ<input type="text" data-f="button2" value="${v('button2')}"></label>
+      <label class="f">Nút 2: link<input type="text" data-f="button2Href" value="${v('button2Href')}" list="links"></label>
+    </div>`;
+  setPreview(p.image);
+  $('#modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#form input').focus();
+}
+function closeEdit() {
+  if (editing < 0) return;
+  editing = -1;
+  $('#modal').hidden = true;
+  document.body.style.overflow = '';
+  renderList();
+}
+function setPreview(url) {
+  const el = $('#imgPrev');
+  if (!el) return;
+  el.style.backgroundImage = url ? `url('${String(url).replace(/'/g, '%27')}')` : '';
+  el.classList.toggle('has', !!url);
+}
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeEdit(); });
+$('#modal').addEventListener('click', (e) => { if (e.target.closest('#pick, #imgPrev')) $('#file').click(); });
+$('#file').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(f); };
+$('#modal').addEventListener('dragover', (e) => { const b = e.target.closest('#imgPrev'); if (b) { e.preventDefault(); b.classList.add('drag'); } });
+$('#modal').addEventListener('dragleave', (e) => e.target.closest('#imgPrev')?.classList.remove('drag'));
+$('#modal').addEventListener('drop', (e) => {
+  const b = e.target.closest('#imgPrev');
+  if (!b) return;
+  e.preventDefault(); b.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f) upload(f);
+});
+
+async function upload(file) {
+  if (editing < 0) return;
+  if (!file.type.startsWith('image/')) return toast('File này không phải ảnh', true);
+  if (file.size > 15 * 1024 * 1024) return toast('Ảnh quá lớn (tối đa 15MB)', true);
+  const i = editing, box = $('#imgPrev');
+  box.classList.add('loading');
+  try {
+    const out = await api('POST', '/api/upload', file, { 'Content-Type': file.type, 'X-Filename': encodeURIComponent(file.name) });
+    data.tabs[i].image = out.url;
+    if (editing === i) { document.querySelector('[data-f="image"]').value = out.url; setPreview(out.url); }
+    changed();
+    toast('Đã tải ảnh lên. Nhớ bấm 💾 Lưu.');
+  } catch (err) { toast('Tải ảnh thất bại: ' + err.message, true); }
+  box?.classList.remove('loading');
+}
+
+/* ---------- Lưu ---------- */
+async function save() {
+  if (!dirty()) return;
+  const btn = $('#save');
+  btn.disabled = true;
+  try {
+    await api('PUT', '/api/products', data);
+    saved = JSON.stringify(data); changed();
+    toast('✓ Đã lưu! Trang thật đã cập nhật.');
+  } catch (err) { toast('Lưu thất bại: ' + err.message, true); btn.disabled = false; }
+}
+$('#save').onclick = save;
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  if (e.key === 'Escape') closeEdit();
+});
+
+/* ---------- Tải dữ liệu ---------- */
+fetch('/api/content', { cache: 'no-store' }).then((r) => r.json()).then((c) => {
+  data = c.products && typeof c.products === 'object' ? c.products : {};
+  if (!Array.isArray(data.tabs)) data.tabs = [];
+  if (data.title === undefined) data.title = 'Sản phẩm';
+  saved = JSON.stringify(data);
+  renderSection(); renderList(); changed();
+  $('#main').hidden = false;
+}).catch(() => { $('#status').textContent = 'Không tải được dữ liệu, thử tải lại trang.'; });
+</script>
+</body>
+</html>

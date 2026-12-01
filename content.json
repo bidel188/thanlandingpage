@@ -20,7 +20,7 @@
       },
       {
         "label": "Sản phẩm",
-        "href": "#banner"
+        "href": "#san-pham"
       },
       {
         "label": "Ngành ứng dụng",
@@ -90,6 +90,151 @@
         "value": "5+",
         "unit": "ngành",
         "label": "Kinh nghiệm toàn cầu"
+      }
+    ]
+  },
+  "products": {
+    "hidden": false,
+    "title": "Sản phẩm than hoạt tính",
+    "intro": "Đa dạng dòng than, linh hoạt ứng dụng, phù hợp từng hệ thống xử lý. Chưa rõ nên dùng loại nào? Gọi cho chúng tôi để được tư vấn.",
+    "tabs": [
+      {
+        "name": "Than dạng hạt",
+        "image": "/img/4",
+        "heading": "Than hoạt tính dạng hạt",
+        "text": "Thường dùng trong xử lý nước và một số hệ thống khí, nạp vào cột lọc cố định. Hấp phụ mùi, màu, clo và chất hữu cơ trong nước.",
+        "features": [
+          {
+            "text": "Lọc nước sinh hoạt, nước công nghiệp"
+          },
+          {
+            "text": "Tiền lọc bảo vệ màng RO khỏi clo"
+          },
+          {
+            "text": "Xử lý nước thải: COD, phenol, thuốc nhuộm"
+          }
+        ],
+        "productsLabel": "Dùng cho",
+        "products": "Cột lọc, bồn lọc nước",
+        "button1": "Nhận báo giá",
+        "button1Href": "#bao-gia",
+        "button2": "",
+        "button2Href": ""
+      },
+      {
+        "name": "Than dạng bột",
+        "image": "/img/13",
+        "heading": "Than hoạt tính dạng bột",
+        "text": "Dùng cho các công đoạn hấp phụ nhanh trong pha lỏng, châm trực tiếp để xử lý theo mẻ.",
+        "features": [
+          {
+            "text": "Tẩy màu đường, dầu thực vật, nước trái cây"
+          },
+          {
+            "text": "Xử lý nước và nước thải"
+          },
+          {
+            "text": "Cải tạo đất ô nhiễm tại chỗ"
+          }
+        ],
+        "productsLabel": "Dùng cho",
+        "products": "Hệ châm bột, xử lý theo mẻ",
+        "button1": "Nhận báo giá",
+        "button1Href": "#bao-gia",
+        "button2": "",
+        "button2Href": ""
+      },
+      {
+        "name": "Than viên nén",
+        "image": "/img/5",
+        "heading": "Than hoạt tính viên nén",
+        "text": "Phù hợp với nhiều ứng dụng xử lý khí và VOC, nạp vào cột lọc hoặc tháp hấp phụ.",
+        "features": [
+          {
+            "text": "Khí thải VOC từ sơn, in ấn, hóa chất"
+          },
+          {
+            "text": "Khử mùi H₂S, mercaptan"
+          },
+          {
+            "text": "Lọc khí phòng sạch, bệnh viện"
+          }
+        ],
+        "productsLabel": "Dùng cho",
+        "products": "Tháp hấp phụ, hệ thống xử lý khí",
+        "button1": "Nhận báo giá",
+        "button1Href": "#bao-gia",
+        "button2": "",
+        "button2Href": ""
+      },
+      {
+        "name": "Than tổ ong",
+        "image": "/img/5",
+        "heading": "Than hoạt tính tổ ong",
+        "text": "Có ưu thế về trở lực dòng khí thấp, phù hợp hệ xử lý khí lưu lượng lớn.",
+        "features": [
+          {
+            "text": "Trở lực dòng khí thấp"
+          },
+          {
+            "text": "Hệ xử lý khí lưu lượng lớn"
+          },
+          {
+            "text": "Xử lý VOC và mùi"
+          }
+        ],
+        "productsLabel": "Dùng cho",
+        "products": "Hệ thống xử lý khí lưu lượng lớn",
+        "button1": "Nhận báo giá",
+        "button1Href": "#bao-gia",
+        "button2": "",
+        "button2Href": ""
+      },
+      {
+        "name": "Than tẩm",
+        "image": "/img/7",
+        "heading": "Than hoạt tính tẩm (Impregnated)",
+        "text": "Dùng trong ngành dầu khí, hóa dầu để xử lý dòng khí và dòng lỏng, loại bỏ các hợp chất mà than thường khó giữ lại.",
+        "features": [
+          {
+            "text": "Xử lý H₂S, mercaptan"
+          },
+          {
+            "text": "Loại bỏ hơi thủy ngân trong khí"
+          },
+          {
+            "text": "Kiểm soát tạp chất dòng công nghệ"
+          }
+        ],
+        "productsLabel": "Dùng cho",
+        "products": "Dầu khí, hóa dầu",
+        "button1": "Nhận báo giá",
+        "button1Href": "#bao-gia",
+        "button2": "",
+        "button2Href": ""
+      },
+      {
+        "name": "Than gáo dừa",
+        "image": "/img/6",
+        "heading": "Than hoạt tính gáo dừa",
+        "text": "Giàu vi mao quản, phù hợp hấp phụ phân tử nhỏ như clo, VOC, mùi. Dùng rộng rãi trong quy trình thu hồi vàng CIP, CIL.",
+        "features": [
+          {
+            "text": "Thu hồi vàng: CIP, CIL"
+          },
+          {
+            "text": "Lọc nước uống, nước đóng chai"
+          },
+          {
+            "text": "Hấp phụ clo, VOC, mùi"
+          }
+        ],
+        "productsLabel": "Dùng cho",
+        "products": "Tinh chế vàng, xử lý nước, xử lý khí",
+        "button1": "Nhận báo giá",
+        "button1Href": "#bao-gia",
+        "button2": "",
+        "button2Href": ""
       }
     ]
   },

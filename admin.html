@@ -157,6 +157,7 @@ iframe { border: 0; display: block; width: 100%; height: 100%; }
   <button class="tbtn" id="undo" title="Hoàn tác (Ctrl+Z khi không gõ chữ)" disabled>↶ Hoàn tác</button>
   <a class="tbtn" href="/" target="_blank">Xem trang thật ↗</a>
   <button class="tbtn save" id="save" title="Ctrl+S">💾 Lưu</button>
+  <a class="tbtn" href="/admin/san-pham" title="Quản lý sản phẩm (mục Sản phẩm trên trang chủ)">📦 Sản phẩm</a>
   <a class="tbtn" href="/admin/bai-viet" title="Viết và quản lý bài viết (/kien-thuc)">📝 Bài viết</a>
   <button class="tbtn" id="leadsBtn" title="Khách để lại thông tin">📥 Khách <span class="count" id="leadCount" hidden></span></button>
   <button class="tbtn" id="userBtn" title="Tài khoản">👤</button>
@@ -201,6 +202,7 @@ iframe { border: 0; display: block; width: 100%; height: 100%; }
   <option value="/kien-thuc">Trang Kiến thức (bài viết)</option>
   <option value="#hero">Banner đầu trang</option>
   <option value="#usp">Điểm mạnh & số liệu</option>
+  <option value="#san-pham">Sản phẩm</option>
   <option value="#industries">Ngành ứng dụng</option>
   <option value="#capabilities">Năng lực</option>
   <option value="#banner">Banner catalogue</option>
@@ -488,7 +490,8 @@ function sendPreview() {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin) return;
   if (e.data?.type === 'ready') { sendPreview(); renderForm(); /* vẽ lại để có icon */ }
-  if (e.data?.type === 'select') selectPath(e.data.path);
+  if (e.data?.type === 'select' && /^products(\.|$)/.test(e.data.path)) toast('Sản phẩm sửa ở trang riêng: bấm nút 📦 Sản phẩm trên thanh công cụ');
+  else if (e.data?.type === 'select') selectPath(e.data.path);
 });
 
 // Từ preview -> mở đúng ô bên admin

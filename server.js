@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 3000;
 const MAX_IMAGE = 15 * 1024 * 1024;
 const MAX_JSON = 2 * 1024 * 1024;
 const page = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
-const PAGES = { index: page('index.html'), admin: page('admin.html'), login: page('login.html'), posts: page('posts.html') };
+const PAGES = { index: page('index.html'), admin: page('admin.html'), login: page('login.html'), posts: page('posts.html'), products: page('products.html') };
 // File tĩnh cho trang bài viết; kèm mã phiên bản để trình duyệt cache lâu mà vẫn nhận bản mới khi deploy
 const ASSETS = Object.fromEntries(['blog.css', 'blog-render.js'].map((f) => {
   const body = fs.readFileSync(path.join(__dirname, f));
@@ -552,6 +552,7 @@ async function route(req, res) {
     if (p === '/robots.txt') return send(res, 200, `User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /login\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
     const as = p.match(/^\/assets\/([a-z-]+\.(?:css|js))$/);
     if (as && ASSETS[as[1]]) return send(res, 200, ASSETS[as[1]].body, { 'Content-Type': ASSETS[as[1]].type, 'Cache-Control': 'public, max-age=31536000, immutable' });
+    if (p === '/admin/san-pham') return (await auth.getSessionUser(getCookie(req, 'sid'))) ? send(res, 200, PAGES.products) : redirect(res, '/login');
     if (p === '/admin/bai-viet') return (await auth.getSessionUser(getCookie(req, 'sid'))) ? send(res, 200, PAGES.posts.replace('__BLOG_RENDER__', asset('blog-render.js'))) : redirect(res, '/login');
     // Khung xem trước bài viết trong trình soạn bài (nội dung gửi qua postMessage)
     if (p === '/admin/xem-truoc-bai') {
@@ -672,8 +673,19 @@ async function route(req, res) {
   if (m === 'PUT' && p === '/api/content') {
     const data = await readJson(req);
     if (!data || typeof data !== 'object' || Array.isArray(data) || !data.hero || !data.footer) throw new HttpError(400, 'Nội dung không hợp lệ');
+    // Sản phẩm sửa ở trang riêng (/admin/san-pham): giữ bản đang lưu, không để trang Landing ghi đè
+    const cur = await getContent();
+    if (cur.products) data.products = cur.products;
     await db.saveContent(data, user.id);
     contentCache = withDefaults(data);
+    return send(res, 200, { ok: true });
+  }
+  if (m === 'PUT' && p === '/api/products') {
+    const data = await readJson(req);
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.tabs)) throw new HttpError(400, 'Dữ liệu sản phẩm không hợp lệ');
+    const next = { ...(await getContent()), products: data };
+    await db.saveContent(next, user.id);
+    contentCache = withDefaults(next);
     return send(res, 200, { ok: true });
   }
   if (m === 'POST' && p === '/api/upload') return send(res, 200, await uploadImage(req, user));

@@ -48,6 +48,7 @@ Windows: điền `.env` rồi bấm đúp `start.bat`.
 | `login.html` | Trang đăng nhập |
 | `content.json` | Nội dung mặc định, chỉ nạp vào DB lần đầu |
 | `posts.html` | Trình soạn bài viết (`/admin/bai-viet`) |
+| `products.html` | Quản lý sản phẩm (`/admin/san-pham`), lưu vào `content.products` qua `PUT /api/products` |
 | `blog-render.js` | Vẽ bài viết, dùng chung cho server và xem trước |
 | `blog.css` | Giao diện trang bài viết |
 | `ai.js` | Trợ lý viết bài: cách dặn bài, khuôn bài, gọi Claude API (nếu có key) |
