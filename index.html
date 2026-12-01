@@ -112,6 +112,8 @@ section { padding-block: 112px; }
 @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
 .panel-img { border-radius: var(--radius); overflow: hidden; aspect-ratio: 5/4; background: var(--line); }
 .panel-img img { width: 100%; height: 100%; object-fit: cover; }
+.panel-img { position: relative; }
+.img-credit { position: absolute; right: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 3px 8px; border-radius: 4px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; line-height: 1.4; }
 .panel h3 { margin-bottom: 16px; }
 .features { list-style: none; padding: 0; margin: 28px 0; display: grid; gap: 14px; }
 .features li { display: flex; gap: 12px; align-items: center; color: var(--text); font-weight: 600; }
@@ -741,7 +743,7 @@ function tabsSection(key, id, sec, cls) {
         <button class="tab ${i === cur ? 'active' : ''}" data-tab="${key}:${i}"${ed(`${key}.tabs.${tb.ix}.name`)}>${esc(tb.name)}</button>`).join('')}
       </div>
       <div class="panel" key="${cur}">
-        <div class="panel-img"${ed(`${T}.image`)}><img src="${esc(imgW(tab.image, 1200))}"${srcset(tab.image, [600, 1200], '(max-width: 809px) 100vw, 50vw')} alt="${esc(tab.name)}" loading="lazy" decoding="async"></div>
+        <div class="panel-img"${ed(`${T}.image`)}><img src="${esc(imgW(tab.image, 1200))}"${srcset(tab.image, [600, 1200], '(max-width: 809px) 100vw, 50vw')} alt="${esc(tab.name)}" loading="lazy" decoding="async">${tab.imageCredit ? `<small class="img-credit">${esc(tab.imageCredit)}</small>` : ''}</div>
         <div>
           <h3${ed(`${T}.heading`)}>${nl(tab.heading)}</h3>
           <p${ed(`${T}.text`)}>${nl(tab.text)}</p>
@@ -826,7 +828,18 @@ function renderPage(c, p, i) {
 /* ---------- Interactions ---------- */
 document.addEventListener('click', (e) => {
   const tabBtn = e.target.closest('[data-tab]');
-  if (tabBtn) { const [k, i] = tabBtn.dataset.tab.split(':'); state.tabs[k] = +i; render(content); }
+  if (tabBtn) {
+    // Vẽ lại trang làm hàng tab (cuộn ngang trên điện thoại) nhảy về đầu: giữ vị trí cuộn cũ, rồi kéo tab vừa chọn vào tầm nhìn
+    const [k, i] = tabBtn.dataset.tab.split(':'), x = tabBtn.closest('.tabs')?.scrollLeft || 0;
+    state.tabs[k] = +i; render(content);
+    const list = document.querySelector(`[data-tab="${k}:${i}"]`)?.closest('.tabs');
+    if (list) {
+      list.scrollLeft = x;
+      const b = list.querySelector('.tab.active'), lr = list.getBoundingClientRect(), br = b.getBoundingClientRect();
+      if (br.left < lr.left + 20) list.scrollBy({ left: br.left - lr.left - 20, behavior: 'smooth' });
+      else if (br.right > lr.right - 20) list.scrollBy({ left: br.right - lr.right + 20, behavior: 'smooth' });
+    }
+  }
   const faqBtn = e.target.closest('[data-faq]');
   if (faqBtn) {
     const i = +faqBtn.dataset.faq;

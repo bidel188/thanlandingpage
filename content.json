@@ -100,7 +100,7 @@
     "tabs": [
       {
         "name": "Than dạng hạt",
-        "image": "/img/4",
+        "image": "https://images.pexels.com/photos/6331084/pexels-photo-6331084.jpeg?auto=compress&w=1200",
         "heading": "Than hoạt tính dạng hạt",
         "text": "Thường dùng trong xử lý nước và một số hệ thống khí, nạp vào cột lọc cố định. Hấp phụ mùi, màu, clo và chất hữu cơ trong nước.",
         "features": [
@@ -123,7 +123,7 @@
       },
       {
         "name": "Than dạng bột",
-        "image": "/img/13",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Activated_Carbon.jpg/960px-Activated_Carbon.jpg",
         "heading": "Than hoạt tính dạng bột",
         "text": "Dùng cho các công đoạn hấp phụ nhanh trong pha lỏng, châm trực tiếp để xử lý theo mẻ.",
         "features": [
@@ -142,7 +142,8 @@
         "button1": "Nhận báo giá",
         "button1Href": "#bao-gia",
         "button2": "",
-        "button2Href": ""
+        "button2Href": "",
+        "imageCredit": "Ảnh: Ravedave / Wikimedia Commons, CC BY 2.5"
       },
       {
         "name": "Than viên nén",
@@ -169,7 +170,7 @@
       },
       {
         "name": "Than tổ ong",
-        "image": "/img/5",
+        "image": "/img/18",
         "heading": "Than hoạt tính tổ ong",
         "text": "Có ưu thế về trở lực dòng khí thấp, phù hợp hệ xử lý khí lưu lượng lớn.",
         "features": [
