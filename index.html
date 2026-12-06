@@ -90,7 +90,8 @@ section { padding-block: 112px; }
 .news-empty { padding: 24px; border: 1px dashed var(--line); border-radius: var(--radius); }
 @media (max-width: 1000px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .news-grid { grid-template-columns: 1fr; } }
-.sec-head h2 { max-width: 26ch; }
+.sec-head > h2, .sec-head > div { flex: 1 1 520px; min-width: 0; }
+.sec-head h2 { text-wrap: pretty; }
 .usp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .usp-card { border-top: 2px solid var(--line); padding-top: 28px; }
 .icon { width: 52px; height: 52px; color: var(--accent); margin-bottom: 24px; }
