@@ -76,7 +76,7 @@ section { padding-block: 112px; }
 /* USP */
 .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; margin-bottom: 56px; }
 /* Tin tức trên trang chủ */
-.news-intro { margin-top: 12px; max-width: 640px; }
+.news-intro { margin-top: 12px; text-wrap: pretty; }
 .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .news-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--white); transition: box-shadow .2s, transform .2s; }
 .news-card:hover { box-shadow: 0 10px 30px rgba(0,0,0,.08); transform: translateY(-2px); }
@@ -90,6 +90,8 @@ section { padding-block: 112px; }
 .news-empty { padding: 24px; border: 1px dashed var(--line); border-radius: var(--radius); }
 @media (max-width: 1000px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .news-grid { grid-template-columns: 1fr; } }
+/* Điện thoại: bỏ qua dấu Enter gõ tay ở tiêu đề + mô tả (màn hẹp tự xuống dòng, tránh lẻ 1 chữ) */
+@media (max-width: 640px) { h1 br, h2 br, h3 br, .hero p br, .sec-intro br, .news-intro br, .co-intro br, .banner-box p br, .page-hero p br { display: none; } }
 .sec-head > h2, .sec-head > div { flex: 1 1 520px; min-width: 0; }
 .sec-head h2 { text-wrap: pretty; }
 /* Kiểm định chất lượng: lưới ảnh chứng chỉ + xem phóng to */
@@ -127,7 +129,7 @@ section { padding-block: 112px; }
 
 /* Industries */
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 40px; }
-.sec-intro { margin-top: 12px; max-width: 720px; }
+.sec-intro { margin-top: 12px; text-wrap: pretty; }
 .tab { font: 600 17px var(--body); padding: 13px 22px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--text); cursor: pointer; transition: all .2s; }
 .tab:hover { border-color: var(--text); }
 .tab.active { background: var(--text); border-color: var(--text); color: #fff; }
@@ -160,7 +162,8 @@ section { padding-block: 112px; }
 .banner-box { background: var(--text); color: rgba(255,255,255,.8); border-radius: var(--radius); padding: 64px; display: flex; align-items: center; justify-content: space-between; gap: 40px; flex-wrap: wrap; position: relative; overflow: hidden; }
 .banner-box::after { content: ""; position: absolute; right: -80px; top: -80px; width: 280px; height: 280px; border-radius: 50%; border: 40px solid var(--accent); opacity: .18; }
 .banner-box h3 { color: #fff; margin-bottom: 14px; }
-.banner-box > div { max-width: 640px; position: relative; z-index: 1; }
+.banner-box > div { flex: 1 1 480px; min-width: 0; position: relative; z-index: 1; }
+.banner-box p { text-wrap: pretty; }
 .banner-box .btn { position: relative; z-index: 1; }
 
 /* FAQ */
@@ -197,7 +200,7 @@ section { padding-block: 112px; }
 .page-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.72) 100%); }
 .page-hero .container { position: relative; width: 100%; }
 .page-hero h1 { color: #fff; font-size: clamp(30px, 4vw, 52px); }
-.page-hero p { margin-top: 16px; max-width: 760px; font-size: 19px; color: rgba(255,255,255,.88); }
+.page-hero p { margin-top: 16px; text-wrap: pretty; font-size: 19px; color: rgba(255,255,255,.88); }
 .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 16px; color: rgba(255,255,255,.85); margin-bottom: 18px; }
 .crumbs a:hover { color: #fff; }
 .page-body { padding-block: 88px; }
@@ -350,6 +353,7 @@ body.preview .flash { outline: 3px solid var(--accent) !important; outline-offse
   .tabs { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
   .tab { flex: none; }
   .banner-box, .foot-cta { padding: 32px 24px; }
+  .banner-box .btn, .foot-cta .btn { white-space: normal; line-height: 1.3; text-align: center; justify-content: center; width: 100%; }
   .foot-grid { grid-template-columns: 1fr; }
   .hero { padding-block: 64px; }
   .page-hero { min-height: 320px; padding-block: 96px 48px; }
@@ -369,7 +373,7 @@ body.preview .flash { outline: 3px solid var(--accent) !important; outline-offse
 .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
 .btn-ghost:hover { background: rgba(255,255,255,.12); border-color: #fff; }
 /* ---- Thông tin doanh nghiệp ---- */
-.co-intro { margin-top: 12px; max-width: 720px; font-size: 18px; color: var(--muted); }
+.co-intro { margin-top: 12px; text-wrap: pretty; font-size: 18px; color: var(--muted); }
 .co-wrap { display: flex; flex-wrap: wrap; gap: 24px; }
 .co-card { flex: 1 1 520px; min-width: 0; margin: 0; background: var(--soft); border-radius: 16px; padding: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
 .co-row.wide { grid-column: 1 / -1; }
@@ -418,7 +422,8 @@ const ICONS = window.ICONS = {
 };
 const svg = (name, vb = 24) => `<svg viewBox="0 0 ${vb} ${vb}" aria-hidden="true">${ICONS[name] || ICONS.star}</svg>`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nl = (s) => esc(s).replace(/\n/g, '<br>');
+// Dấu Enter gõ trong admin -> <br> (kèm 1 dấu cách để khi ẩn <br> trên điện thoại chữ không dính nhau)
+const nl = (s) => esc(s).replace(/ *\n/g, ' <br>');
 const ed = (path) => ` data-edit="${path}"`;
 const arrow = svg('arrow');
 // Link trống hoặc "#" = mở popup báo giá (tránh nút bấm không phản hồi)

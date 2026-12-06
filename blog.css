@@ -10,7 +10,7 @@
 .blog-hero { background: var(--soft); padding-block: 0 40px; }
 .post-body section { padding-block: 0; }
 .blog-hero h1 { font-size: clamp(30px, 4vw, 48px); margin: 18px 0 12px; }
-.blog-hero p { max-width: 720px; font-size: 18px; }
+.blog-hero p { font-size: 18px; text-wrap: pretty; }
 .cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 .cat-chips a { padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--text); font-weight: 600; font-size: 16px; }
 .cat-chips a:hover { border-color: var(--text); }
