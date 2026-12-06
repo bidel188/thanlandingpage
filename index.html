@@ -92,6 +92,28 @@ section { padding-block: 112px; }
 @media (max-width: 640px) { .news-grid { grid-template-columns: 1fr; } }
 .sec-head > h2, .sec-head > div { flex: 1 1 520px; min-width: 0; }
 .sec-head h2 { text-wrap: pretty; }
+/* Kiểm định chất lượng: lưới ảnh chứng chỉ + xem phóng to */
+.qc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; }
+.qc-card { display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: zoom-in; }
+.qc-thumb { position: relative; aspect-ratio: 3 / 4; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; transition: box-shadow .2s, transform .2s; }
+.qc-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.qc-zoom { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: rgba(0,0,0,.7); color: #fff; font: 600 14px/1 var(--body); }
+.qc-zoom svg { width: 16px; height: 16px; }
+.qc-card:hover .qc-thumb, .qc-card:focus-visible .qc-thumb { box-shadow: 0 10px 30px rgba(0,0,0,.1); transform: translateY(-2px); }
+.qc-card b { font-size: 18px; line-height: 1.35; color: var(--text); }
+.qc-card small { margin-top: -6px; font-size: 15px; color: var(--muted); }
+.qc-empty { padding: 24px; border: 1px dashed var(--line); border-radius: var(--radius); }
+@media (max-width: 640px) { .qc-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } .qc-zoom span { display: none; } .qc-card b { font-size: 16px; } }
+.lb { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 64px 72px 20px; background: rgba(10,10,10,.92); }
+.lb img { max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; background: #fff; border-radius: 4px; }
+.lb-cap { color: #fff; text-align: center; font-size: 17px; line-height: 1.4; }
+.lb-cap a { display: inline-block; margin-left: 12px; color: #fff; text-decoration: underline; font-size: 15px; opacity: .85; }
+.lb-btn { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font: 400 30px/1 var(--body); cursor: pointer; }
+.lb-btn:hover { background: rgba(255,255,255,.28); }
+.lb-close { top: 10px; right: 12px; }
+.lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+.lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+@media (max-width: 640px) { .lb { padding: 64px 8px 84px; } .lb img { max-height: calc(100vh - 190px); } .lb-prev, .lb-next { top: auto; bottom: 16px; transform: none; } .lb-prev { left: calc(50% - 64px); } .lb-next { right: calc(50% - 64px); } }
 .usp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .usp-card { border-top: 2px solid var(--line); padding-top: 28px; }
 .icon { width: 52px; height: 52px; color: var(--accent); margin-bottom: 24px; }
@@ -596,6 +618,8 @@ function render(c) {
     </div>
   </section>`}
 
+  ${renderQuality(c)}
+
   ${b.hidden ? '' : `
   <section id="banner" style="padding-top:0">
     <div class="container">
@@ -662,6 +686,83 @@ function render(c) {
   renderQuote();
   renderSticky();
   renderFloat();
+}
+
+// Khối "Kiểm định chất lượng": lưới ảnh chứng chỉ, bấm vào để xem phóng to
+const qcItems = (c) => (c.quality?.items || []).map((it, ix) => ({ ...it, ix })).filter((it) => String(it.image || '').trim());
+function renderQuality(c) {
+  const q = c.quality || {};
+  if (q.hidden) return '';
+  const items = qcItems(c);
+  if (!items.length && !PREVIEW) return '';
+  return `
+  <section id="kiem-dinh" class="soft">
+    <div class="container">
+      <div class="sec-head reveal"><div>
+        <h2${ed('quality.title')}>${nl(q.title || 'Kiểm định chất lượng')}</h2>
+        ${q.text ? `<p class="sec-intro"${ed('quality.text')}>${nl(q.text)}</p>` : ''}
+      </div></div>
+      ${items.length ? `<div class="qc-grid">${items.map((it, i) => `
+        <button type="button" class="qc-card reveal" data-qc="${i}" aria-label="Xem lớn: ${esc(it.title || 'chứng chỉ')}">
+          <div class="qc-thumb"${ed(`quality.items.${it.ix}.image`)}>
+            <img src="${esc(imgW(it.image, 400))}"${srcset(it.image, [400, 800], '(max-width: 640px) 50vw, 280px')} alt="${esc(it.title || 'Chứng chỉ chất lượng')}" loading="lazy" decoding="async">
+            <span class="qc-zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></g></svg><span>Xem lớn</span></span>
+          </div>
+          ${it.title ? `<b${ed(`quality.items.${it.ix}.title`)}>${esc(it.title)}</b>` : ''}
+          ${it.note ? `<small${ed(`quality.items.${it.ix}.note`)}>${esc(it.note)}</small>` : ''}
+        </button>`).join('')}
+      </div>` : `<p class="qc-empty">Chưa có ảnh chứng chỉ. Thêm ảnh ở mục “Kiểm định chất lượng” bên trái (mục này tự ẩn trên web khi chưa có ảnh).</p>`}
+    </div>
+  </section>`;
+}
+// Xem ảnh lớn: nút đóng, ảnh trước/sau, phím ← → Esc, vuốt trên điện thoại
+let lbIndex = -1, lbLast = null;
+function openLightbox(i) {
+  const items = qcItems(content);
+  if (!items.length) return;
+  if (lbIndex < 0) lbLast = document.activeElement;
+  lbIndex = (i + items.length) % items.length;
+  const it = items[lbIndex], many = items.length > 1;
+  let root = document.getElementById('lb');
+  if (!root) { root = document.createElement('div'); root.id = 'lb'; document.body.appendChild(root); }
+  root.innerHTML = `<div class="lb" role="dialog" aria-modal="true" aria-label="${esc(it.title || 'Chứng chỉ')}">
+    <img src="${esc(imgW(it.image, 1920))}" alt="${esc(it.title || 'Chứng chỉ chất lượng')}">
+    <div class="lb-cap">${esc(it.title || '')}${many ? ` <span style="opacity:.7">(${lbIndex + 1}/${items.length})</span>` : ''}<a href="${esc(it.image)}" target="_blank" rel="noopener">Mở ảnh gốc</a></div>
+    <button type="button" class="lb-btn lb-close" data-lb="close" aria-label="Đóng">×</button>
+    ${many ? `<button type="button" class="lb-btn lb-prev" data-lb="-1" aria-label="Ảnh trước">‹</button>
+    <button type="button" class="lb-btn lb-next" data-lb="1" aria-label="Ảnh sau">›</button>` : ''}
+  </div>`;
+  document.body.style.overflow = 'hidden';
+  root.querySelector('.lb-close').focus({ preventScroll: true });
+}
+function closeLightbox() {
+  document.getElementById('lb')?.remove();
+  if (lbIndex < 0) return;
+  lbIndex = -1;
+  if (!state.quoteOpen) document.body.style.overflow = '';
+  lbLast?.focus?.({ preventScroll: true });
+}
+if (!PREVIEW) {
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-qc]');
+    if (card) return openLightbox(+card.dataset.qc);
+    const b = e.target.closest('[data-lb]');
+    if (b) return b.dataset.lb === 'close' ? closeLightbox() : openLightbox(lbIndex + +b.dataset.lb);
+    if (e.target.matches('.lb')) closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (lbIndex < 0) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+    else if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+  });
+  let sx = null;
+  document.addEventListener('touchstart', (e) => { sx = e.target.closest('.lb') && e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (sx == null || lbIndex < 0 || (window.visualViewport?.scale || 1) > 1.05) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 60) openLightbox(lbIndex + (dx < 0 ? 1 : -1));
+  }, { passive: true });
 }
 
 // Khối "Thông tin doanh nghiệp": chỉ hiện những ô đã nhập trong admin

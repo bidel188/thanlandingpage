@@ -390,6 +390,12 @@
       }
     ]
   },
+  "quality": {
+    "hidden": false,
+    "title": "Kiểm định chất lượng",
+    "text": "Mỗi lô hàng đều có phiếu kiểm nghiệm (COA) từ nhà máy. Bấm vào ảnh để xem chi tiết các chỉ tiêu.",
+    "items": []
+  },
   "banner": {
     "hidden": false,
     "title": "Tìm đúng loại than cho mọi ứng dụng",
